@@ -11,9 +11,18 @@
 :- dynamic consulta/2, paciente/3, respuesta/3, pregunta_hecha/2, pregunta_actual/2.
 
 nueva_consulta(Id) :-
+    limpiar_consultas_viejas,
     uuid(Id),
     get_time(T),
     assertz(consulta(Id, T)).
+
+%   Las consultas viven en memoria: se borran a las 3 horas para no
+%   acumular datos (solo el historial con consentimiento se guarda).
+vida_consulta(10800).
+
+limpiar_consultas_viejas :-
+    get_time(Ahora), vida_consulta(Vida),
+    forall(( consulta(Id, T), Ahora - T > Vida ), borrar_consulta(Id)).
 
 existe_consulta(Id) :- consulta(Id, _), !.
 

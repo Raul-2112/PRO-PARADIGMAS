@@ -19,7 +19,9 @@ Proyecto final de Paradigmas de Programación. Entrega: **9 de diciembre de 2026
 | [SWI-Prolog](https://www.swi-prolog.org/download/stable) | 9.x o superior (probado con 11.1.0) | Backend, motor y pruebas |
 | Chrome o Edge | reciente | Frontend, voz y micrófono |
 
-Para instalar SWI-Prolog en Windows: `winget install SWI-Prolog.SWI-Prolog`. Si `swipl` no queda en el PATH, usa la ruta completa: `"C:\Program Files\swipl\bin\swipl.exe"`.
+Para instalar SWI-Prolog en Windows: `winget install SWI-Prolog.SWI-Prolog`.
+
+**En Windows, lo más fácil es hacer doble clic en `iniciar.bat`**: arranca el servidor (aunque `swipl` no esté en el PATH) y abre el navegador. Deja esa ventana abierta mientras usas MediLog.
 
 ## Ejecutar
 
@@ -36,7 +38,24 @@ El mismo servidor sirve la API y el frontend, así que no hace falta CORS ni un 
 swipl -g run_tests -t halt backend/tests/test_motor.pl
 ```
 
-Estado actual: **21/21 pruebas pasan**. Cubren la validación de la base de conocimiento, la fórmula MYCIN, los casos de las 5 enfermedades, el contexto del paciente, la corrección de respuestas, las alarmas, el tamizaje, el límite de 20 preguntas y el texto libre.
+Estado actual: **42/42 pruebas pasan**. Cubren:
+
+- la estructura de la base de conocimiento;
+- la fórmula MYCIN;
+- el contexto del paciente (requiere, excluye, suma);
+- las alarmas con contexto y la verificación de seguridad;
+- la corrección de respuestas y el triage;
+- el límite de 20 preguntas;
+- el banco completo de casos clínicos;
+- el tiempo de respuesta.
+
+Validación con los casos clínicos:
+
+```sh
+swipl casos/validar.pl     # imprime las métricas y escribe casos/resultados.md
+```
+
+Manual de usuario: [`docs/manual`](docs/manual/README.md). Informe técnico: [`docs/informe`](docs/informe/README.md).
 
 ---
 
@@ -78,7 +97,9 @@ MEDILOG/
 │       └── test_motor.pl        # pruebas plunit
 │
 ├── casos/
-│   └── casos_clinicos.pl        # banco de casos de validación (meta: 30)
+│   ├── casos_clinicos.pl        # 40 casos de validación
+│   ├── validar.pl               # simula cada consulta y mide los criterios de éxito
+│   └── resultados.md            # salida de validar.pl
 │
 ├── frontend/                    # HTML + CSS + JS sin frameworks
 │   ├── index.html               # consulta
@@ -119,13 +140,23 @@ Navegador (avatar, voz, botones)  ──JSON──▶  api.pl  ──▶  motor/
    - `CF = MB − MD`.
 
    El MB inicial es la prevalencia de la enfermedad: 0.10 si es alta, 0.05 si es media y 0.02 si es baja.
-3. **Contexto del paciente:** la edad, el sexo, el embarazo, los viajes y los antecedentes pueden *requerir*, *excluir* o *sumar* a una enfermedad.
+3. **Contexto del paciente:** estos datos pueden *requerir*, *excluir* o *sumar* a una enfermedad:
+   - edad, sexo y embarazo;
+   - viajes y antecedentes;
+   - duración de los síntomas y temporada de lluvias.
 4. **Entrevista dinámica:** en cada turno se elige, en este orden de prioridad:
    1. una pregunta de tamizaje de alarma pendiente;
    2. confirmar al líder si supera 0.60 (encadenamiento hacia atrás);
-   3. el síntoma que más separa a las 5 hipótesis principales.
-5. **Parada:** el líder supera 0.80 y le saca 0.20 al segundo, o se llega a 20 preguntas, o se activa una alarma.
-6. **Triage:** se toma el máximo entre la alarma activa y la gravedad de las 3 primeras hipótesis.
+   3. si el líder supera 0.80 sin ventaja suficiente, el síntoma que separa a los 2 primeros;
+   4. el síntoma que más separa a las 5 hipótesis principales.
+5. **Parada:** la entrevista termina en cualquiera de estos casos:
+   - tras al menos 3 preguntas, el líder supera 0.80 y le saca 0.20 al segundo;
+   - se llega a 20 preguntas;
+   - ya no hay preguntas útiles;
+   - se activa una alarma.
+
+   Antes del resultado, una **verificación de seguridad** pregunta el síntoma que le falte a cualquier alarma casi completa.
+6. **Triage:** se toma el máximo entre la alarma activa y la gravedad de las hipótesis que compiten con el líder: las 3 primeras con CF ≥ 0.30 y ≥ 75 % del líder.
 7. **Recálculo completo:** el CF se recalcula desde cero en cada turno. Por eso corregir una respuesta no obliga a reiniciar la consulta, y la explicación siempre coincide con el resultado.
 
 ### Plantilla para agregar una enfermedad
@@ -156,12 +187,21 @@ Reglas que verifican las pruebas:
 | Fase | Fechas | Contenido | Estado |
 |---|---|---|---|
 | 1. Esqueleto de punta a punta | 26–27 nov | Motor mínimo, API, frontend básico, 5 enfermedades, 3 alarmas, pruebas | ✅ |
-| 2. Motor completo + lote 1 | 28 nov – 1 dic | 25 alarmas; infecciosas, respiratorio y digestivo (38 enfermedades); 10 casos | ⏳ |
-| 3. Resto de la KB + frontend | 2–4 dic | 115 enfermedades, voz, avatar SVG, mapa del cuerpo, PDF, historial, admin | ⏳ |
-| 4. Avatar 3D + validación | 5–7 dic | Three.js, 30 casos, calibración de pesos | ⏳ |
-| 5. Entrega | 8–9 dic | Informe, manual, video y sustentación | ⏳ |
+| 2. Motor completo + lote 1 | 28 nov – 1 dic | 27 alarmas y 19 tamizajes; motor con verificación de seguridad | ✅ |
+| 3. Resto de la KB + frontend | 2–4 dic | 115 enfermedades, 220 síntomas, voz, avatar SVG, mapa del cuerpo, PDF, historial, admin | ✅ |
+| 4. Avatar 3D + validación | 5–7 dic | Three.js, 40 casos, calibración de pesos | ✅ |
+| 5. Entrega | 8–9 dic | Informe y manual ✅; video y sustentación ⏳ | ⏳ |
 
-Los archivos marcados como *"Pendiente: fase N"* son la base de esa fase.
+Validación (`swipl casos/validar.pl`, detalle en [`casos/resultados.md`](casos/resultados.md)):
+
+| Criterio | Meta | Obtenido |
+|---|---|---|
+| Enfermedad correcta en el top 3 | ≥ 80 % | 100 % (33/33) |
+| Casos de alarma en emergencia | 100 % | 100 % (7/7) |
+| Preguntas por consulta | promedio ≤ 12, máximo 20 | promedio 4,6; máximo 17 |
+| Enfermedades cargadas | 115 | 115 en 14 sistemas |
+
+Falta la verificación del criterio «una consulta entera solo por voz en Chrome». El modo voz está implementado, pero esa prueba se hace con micrófono real.
 
 ## Criterios de éxito
 

@@ -38,8 +38,36 @@ test(examen_y_especialista) :-
              assertion(especialista(E, _)) )).
 
 test(alarmas_usan_sintomas_validos) :-
-    forall(( alarma(_, Ss, _, _), member(S, Ss) ), assertion(sintoma(S, _, _, _))),
-    forall(tamizaje(S, _), assertion(sintoma(S, _, _, _))).
+    forall(( alarma(_, Ss, _, _), member(S, Ss), S \= ctx(_) ),
+           assertion(sintoma(S, _, _, _))),
+    forall(( tamizaje(S, Ds), member(D, [S|Ds]), D \= ctx(_) ),
+           assertion(sintoma(D, _, _, _))).
+
+test(al_menos_115_enfermedades) :-
+    aggregate_all(count, enfermedad(_, _, _, _, _, _), N),
+    assertion(N >= 115).
+
+test(al_menos_25_alarmas) :-
+    aggregate_all(count, alarma(_, _, _, _), N),
+    assertion(N >= 25).
+
+test(catorce_sistemas) :-
+    findall(Sis, enfermedad(_, _, _, Sis, _, _), L), sort(L, Sistemas),
+    length(Sistemas, N),
+    assertion(N =:= 14).
+
+test(ids_unicos) :-
+    findall(E, enfermedad(E, _, _, _, _, _), L),
+    msort(L, M), sort(L, S),
+    assertion(M == S).
+
+test(recomendacion_y_fuente) :-
+    forall(enfermedad(E, _, _, _, _, _),
+           ( assertion(recomendacion(E, _)), assertion(fuente(E, _)) )).
+
+test(cada_sintoma_se_usa) :-
+    forall(sintoma(S, _, _, _),
+           assertion(( sintoma_de(_, S, _, _) ; alarma(_, Cs, _, _), memberchk(S, Cs) ))).
 
 :- end_tests(kb).
 
@@ -112,7 +140,130 @@ test(tamizaje_rigidez_nuca) :-
     get_dict(pregunta, P, Q), get_dict(sintoma, Q, S),
     assertion(S == rigidez_nuca).
 
+test(alarma_con_contexto_embarazo) :-
+    caso([dolor_cabeza=si, vision_borrosa=si],
+         _{edad:28, sexo:f, embarazo:true}, S1),
+    tipo_paso(S1, T1), assertion(T1 == emergencia),
+    caso([dolor_cabeza=si, vision_borrosa=si],
+         _{edad:28, sexo:f, embarazo:false}, S2),
+    tipo_paso(S2, T2), assertion(T2 \== emergencia).
+
+test(tamizaje_embarazo_pregunta_sangrado) :-
+    caso([nauseas=si], _{edad:25, sexo:f, embarazo:true}, Sid),
+    paso(Sid, P),
+    get_dict(pregunta, P, Q), get_dict(sintoma, Q, S),
+    assertion(S == sangrado_vaginal).
+
+test(seguridad_antes_del_resultado) :-
+    % Golpe de calor: al líder ya le sobra certeza, pero falta revisar
+    % la fiebre alta que completa la alarma.
+    caso([exposicion_sol=si, piel_caliente_seca=si], Sid),
+    assertion(pregunta_seguridad(Sid, fiebre_alta)).
+
+test(ideas_suicidas_emergencia) :-
+    caso([tristeza=si, ideas_suicidas=si], Sid),
+    tipo_paso(Sid, T), assertion(T == emergencia).
+
 :- end_tests(alarmas).
+
+% ------------------------------------------------------------ Contexto
+:- begin_tests(contexto).
+
+test(bronquiolitis_solo_menores_de_2) :-
+    Ss = [sibilancias=si, respiracion_rapida=si, tos=si],
+    caso(Ss, _{edad:1, sexo:m}, S1),
+    caso(Ss, _{edad:30, sexo:m}, S2),
+    assertion(lider(S1, bronquiolitis)),
+    assertion(descartada(S2, bronquiolitis, _)).
+
+test(malaria_requiere_zona_endemica) :-
+    Ss = [fiebre_intermitente=si, escalofrios=si],
+    caso(Ss, _{edad:30, sexo:m, viajes:[]}, S1),
+    caso(Ss, _{edad:30, sexo:m, viajes:[zona_endemica]}, S2),
+    assertion(descartada(S1, malaria, _)),
+    assertion(lider(S2, malaria)).
+
+test(prostata_solo_hombres) :-
+    caso([chorro_debil=si, orinar_noche=si], _{edad:60, sexo:f}, Sid),
+    assertion(descartada(Sid, hiperplasia_prostatica, _)).
+
+test(antecedente_suma) :-
+    caso([sibilancias=si], _{edad:20, sexo:f, antecedentes:[]}, S1),
+    caso([sibilancias=si], _{edad:20, sexo:f, antecedentes:[asma]}, S2),
+    cf(S1, asma, CF1), cf(S2, asma, CF2),
+    assertion(CF2 > CF1).
+
+test(duracion_descarta_resfriado) :-
+    caso([congestion_nasal=si, estornudos=si], _{edad:30, sexo:f, duracion:30}, Sid),
+    assertion(descartada(Sid, resfriado, _)).
+
+test(triage_no_escala_por_hipotesis_lejana) :-
+    % Varicela clara: una hipótesis grave con mucha menos certeza no
+    % debe volver urgente el caso.
+    caso([ampollas_cuerpo=si, picazon_piel=si, fiebre=si,
+          dolor_costado=no, contacto_agua_estancada=no], _{edad:7, sexo:m}, Sid),
+    ranking(Sid, Top), triage(Sid, Top, Nivel),
+    assertion(Nivel \== urgente).
+
+:- end_tests(contexto).
+
+% ---------------------------------------------------------- Validación
+:- begin_tests(validacion).
+
+:- prolog_load_context(directory, D),
+   atom_concat(D, '/../../casos/casos_clinicos', F),
+   ensure_loaded(F).
+
+simular_caso(P0, Ss, Sid, Paso) :-
+    put_dict(temporada, P0, seca, P),
+    nueva_consulta(Sid), guardar_paciente(Sid, P),
+    primeros(2, Ss, Ini),
+    forall(member(S, Ini), registrar_respuesta(Sid, S, si, inicial)),
+    responder(Sid, Ss, 0, Paso).
+
+responder(Sid, Ss, K, Paso) :-
+    paso(Sid, P),
+    (   get_dict(tipo, P, pregunta), K < 40
+    ->  get_dict(pregunta, P, Q), get_dict(sintoma, Q, S),
+        ( memberchk(S, Ss) -> V = si ; V = no ),
+        registrar_respuesta(Sid, S, V, pregunta),
+        K1 is K + 1, responder(Sid, Ss, K1, Paso)
+    ;   Paso = P
+    ).
+
+test(al_menos_30_casos) :-
+    aggregate_all(count, caso(_, _, _, _, _), N),
+    assertion(N >= 30).
+
+test(top3_en_80_por_ciento) :-
+    findall(Ok, ( caso(_, P, Ss, E, _), E \== ninguna,
+                  simular_caso(P, Ss, Sid, _),
+                  ranking(Sid, Top), pairs_values(Top, Es), primeros(3, Es, T3),
+                  ( memberchk(E, T3) -> Ok = 1 ; Ok = 0 ) ), Oks),
+    sum_list(Oks, A), length(Oks, N),
+    assertion(A / N >= 0.80).
+
+test(alarmas_100_por_ciento) :-
+    forall(caso(_, P, Ss, _, emergencia),
+           ( simular_caso(P, Ss, _, Paso),
+             get_dict(triage, Paso, T),
+             assertion(T == emergencia) )).
+
+test(preguntas_promedio_y_maximo) :-
+    findall(N, ( caso(_, P, Ss, _, _), simular_caso(P, Ss, Sid, _),
+                 num_preguntas(Sid, N) ), Ns),
+    sum_list(Ns, Suma), length(Ns, C), max_list(Ns, Max),
+    assertion(Suma / C =< 12),
+    assertion(Max =< 20).
+
+test(menos_de_1_segundo_por_paso) :-
+    caso([fiebre=si, tos=si, dolor_cabeza=si, mialgias=si], Sid),
+    statistics(cputime, T0),
+    paso(Sid, _),
+    statistics(cputime, T1),
+    assertion(T1 - T0 < 1.0).
+
+:- end_tests(validacion).
 
 % ---------------------------------------------------------- Entrevista
 :- begin_tests(entrevista).

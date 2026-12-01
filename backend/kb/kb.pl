@@ -13,6 +13,11 @@
       contexto(Enf, Condicion, Efecto).
           Condicion : edad_max(N) | edad_min(N) | sexo(f|m) | embarazo
                       | viaje(Zona) | antecedente(A)
+                      | duracion_min(Dias) | duracion_max(Dias)
+                      | temporada(lluvias|seca)
+          Zonas de viaje   : zona_endemica | zona_rural
+          Antecedentes     : diabetes | hipertension | asma | tabaquismo
+                             | obesidad | cardiopatia | alergias | inmunosupresion
           Efecto    : requiere | excluye | suma(W)
       examen(Enf, Texto).  especialista(Enf, Texto).
       recomendacion(Enf, Texto).  fuente(Enf, Texto).

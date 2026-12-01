@@ -4,92 +4,206 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MediLog · Dra. Lia</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <div class="aviso" role="note">
     MediLog es una <strong>orientación</strong> y no reemplaza la valoración de un profesional de la salud.
-    En una emergencia llama al <strong>123</strong>.
+    En una emergencia llama al <a href="tel:123"><strong>123</strong></a>.
   </div>
 
-  <main>
-    <!-- Avatar provisional: el SVG (fase 3) y el 3D (fase 4) lo reemplazan -->
-    <section class="avatar" id="avatar" data-estado="saludo">
-      <div class="avatar-cara" aria-hidden="true">🩺</div>
-      <div>
-        <h1>Dra. Lia</h1>
-        <p id="subtitulo" class="subtitulo" aria-live="polite">Hola, soy la Dra. Lia. Cuéntame cómo te sientes.</p>
+  <header class="cabecera">
+    <span class="marca">Medi<b>Log</b></span>
+    <nav>
+      <button id="btn-ver-historial" class="enlace">Mi historial</button>
+      <a href="admin.html" class="enlace">Administración</a>
+    </nav>
+  </header>
+
+  <div class="contenedor">
+    <!-- ============================== Avatar ============================== -->
+    <aside class="panel-avatar" id="panel-avatar" data-estado="saludo">
+      <div class="escena" id="escena" aria-hidden="true"></div>
+      <div class="indicadores">
+        <span id="ind-mic" class="ind oculto" title="Micrófono abierto">● Escuchando…</span>
+        <span id="ind-pensando" class="ind oculto">Pensando<span class="puntos"><i>.</i><i>.</i><i>.</i></span></span>
       </div>
-    </section>
-
-    <!-- 1. Datos del paciente -->
-    <section id="sec-paciente" class="tarjeta">
-      <h2>Tus datos</h2>
-      <form id="form-paciente">
-        <label>Edad <input type="number" name="edad" min="0" max="120" required></label>
-        <label>Sexo
-          <select name="sexo" required>
-            <option value="f">Femenino</option>
-            <option value="m">Masculino</option>
-          </select>
-        </label>
-        <label class="check"><input type="checkbox" name="embarazo"> Embarazo</label>
-        <label class="check"><input type="checkbox" name="zona_endemica"> Vivo o viajé a zona cálida (dengue, malaria)</label>
-        <button type="submit">Continuar</button>
-      </form>
-    </section>
-
-    <!-- 2. Síntomas iniciales -->
-    <section id="sec-sintomas" class="tarjeta oculto">
-      <h2>¿Qué sientes?</h2>
-      <textarea id="texto-sintomas" rows="2" placeholder="Ej.: tengo fiebre y me duele la cabeza"></textarea>
-      <p class="ayuda">O selecciona tus síntomas:</p>
-      <div id="chips" class="chips"></div>
-      <button id="btn-sintomas">Empezar consulta</button>
-      <p id="msg-sintomas" class="ayuda"></p>
-    </section>
-
-    <!-- 3. Pregunta dinámica -->
-    <section id="sec-pregunta" class="tarjeta oculto">
-      <p class="contador" id="contador"></p>
-      <h2 id="texto-pregunta"></h2>
-      <div class="botones">
-        <button data-valor="si">Sí</button>
-        <button data-valor="no">No</button>
-        <button data-valor="nose" class="secundario">No sé</button>
+      <h1>Dra. Lia</h1>
+      <p id="subtitulo" class="subtitulo" aria-live="polite">Hola, soy la Dra. Lia.</p>
+      <div class="controles-voz">
+        <button id="btn-silencio" class="secundario" aria-pressed="false" title="Silenciar la voz">🔊 Voz</button>
+        <button id="btn-modo-voz" class="secundario" aria-pressed="false" title="Consulta completa por voz (Chrome o Edge)">🎙 Modo voz</button>
+        <button id="btn-avatar" class="secundario" title="Cambiar entre avatar 3D y 2D">3D / 2D</button>
       </div>
-      <button id="btn-porque" class="enlace">¿Por qué me preguntas eso?</button>
-      <p id="porque" class="ayuda"></p>
-    </section>
+      <details class="ajustes">
+        <summary>Ajustes de voz</summary>
+        <label>Velocidad <input id="voz-velocidad" type="range" min="0.6" max="1.4" step="0.1" value="1"></label>
+        <label>Tono <input id="voz-tono" type="range" min="0.6" max="1.6" step="0.1" value="1.1"></label>
+        <label>Voz <select id="voz-lista"></select></label>
+      </details>
+      <p id="aviso-voz" class="ayuda oculto"></p>
+    </aside>
 
-    <!-- Emergencia -->
-    <section id="sec-emergencia" class="tarjeta emergencia oculto" role="alert">
-      <h2>⚠ Señal de alarma</h2>
-      <p id="msg-emergencia"></p>
-      <p class="grande">Llama al <a href="tel:123">123</a> o ve a urgencias ahora.</p>
-    </section>
+    <main>
+      <!-- 1. Datos del paciente -->
+      <section id="sec-paciente" class="tarjeta">
+        <h2>1. Tus datos</h2>
+        <form id="form-paciente">
+          <div class="fila">
+            <label>Edad (años) <input type="number" name="edad" min="0" max="120" required></label>
+            <label>Sexo
+              <select name="sexo" required>
+                <option value="f">Femenino</option>
+                <option value="m">Masculino</option>
+              </select>
+            </label>
+            <label>¿Hace cuánto empezaron los síntomas?
+              <select name="duracion">
+                <option value="1">Hoy o ayer</option>
+                <option value="3" selected>2 a 4 días</option>
+                <option value="7">Alrededor de una semana</option>
+                <option value="14">2 a 3 semanas</option>
+                <option value="30">1 a 2 meses</option>
+                <option value="90">3 meses o más</option>
+              </select>
+            </label>
+          </div>
+          <label class="check" id="lbl-embarazo"><input type="checkbox" name="embarazo"> Estoy embarazada</label>
+          <fieldset>
+            <legend>Antecedentes</legend>
+            <label class="check"><input type="checkbox" name="antecedentes" value="diabetes"> Diabetes</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="hipertension"> Hipertensión</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="asma"> Asma</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="cardiopatia"> Enfermedad del corazón</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="tabaquismo"> Fumo</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="obesidad"> Obesidad</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="alergias"> Alergias</label>
+            <label class="check"><input type="checkbox" name="antecedentes" value="inmunosupresion"> Defensas bajas (VIH, cáncer, corticoides)</label>
+          </fieldset>
+          <fieldset>
+            <legend>Viajes o lugar donde vives (últimas 3 semanas)</legend>
+            <label class="check"><input type="checkbox" name="viajes" value="zona_endemica"> Zona cálida con dengue o malaria (menos de 1.800 m)</label>
+            <label class="check"><input type="checkbox" name="viajes" value="zona_rural"> Zona rural o selva</label>
+          </fieldset>
+          <button type="submit">Continuar</button>
+        </form>
+      </section>
 
-    <!-- Resultado -->
-    <section id="sec-resultado" class="tarjeta oculto">
-      <h2>Posibles causas</h2>
-      <p id="triage" class="triage"></p>
-      <ol id="lista-resultado" class="resultado"></ol>
-      <button id="btn-explicacion" class="enlace">¿Cómo llegaste a este resultado?</button>
-      <div id="explicacion"></div>
-    </section>
+      <!-- 2. Síntomas iniciales -->
+      <section id="sec-sintomas" class="tarjeta oculto">
+        <h2>2. ¿Qué sientes?</h2>
+        <div class="entrada-texto">
+          <textarea id="texto-sintomas" rows="2" placeholder="Ej.: tengo fiebre, me duele la cabeza y detrás de los ojos"></textarea>
+          <button id="btn-dictar" class="secundario" title="Dictar por voz">🎙</button>
+        </div>
+        <div class="mapa-y-chips">
+          <div>
+            <p class="ayuda">Toca una parte del cuerpo:</p>
+            <div id="mapa-cuerpo" class="mapa-cuerpo"></div>
+          </div>
+          <div>
+            <p class="ayuda" id="titulo-zona">Síntomas generales</p>
+            <input id="buscar-sintoma" type="search" placeholder="Buscar síntoma…">
+            <div id="chips" class="chips"></div>
+            <p class="ayuda">Seleccionados: <span id="seleccionados">ninguno</span></p>
+          </div>
+        </div>
+        <button id="btn-sintomas">Empezar consulta</button>
+        <p id="msg-sintomas" class="ayuda" role="status"></p>
+      </section>
 
-    <!-- Hipótesis en vivo y respuestas (corrección RF10) -->
-    <section id="sec-estado" class="tarjeta oculto">
-      <h3>Hipótesis actuales</h3>
-      <ul id="hipotesis" class="barras"></ul>
-      <h3>Tus respuestas</h3>
-      <ul id="respuestas" class="respuestas"></ul>
-    </section>
+      <!-- 3. Pregunta dinámica -->
+      <section id="sec-pregunta" class="tarjeta oculto">
+        <p class="contador" id="contador"></p>
+        <div class="progreso"><span id="progreso"></span></div>
+        <h2 id="texto-pregunta"></h2>
+        <div class="botones">
+          <button data-valor="si">Sí</button>
+          <button data-valor="no">No</button>
+          <button data-valor="nose" class="secundario">No sé</button>
+        </div>
+        <div class="entrada-texto">
+          <input id="texto-respuesta" type="text" placeholder="O responde con tus palabras: «sí, un poco», «no»…">
+          <button id="btn-responder-voz" class="secundario" title="Responder por voz">🎙</button>
+        </div>
+        <button id="btn-porque" class="enlace">¿Por qué me preguntas eso?</button>
+        <p id="porque" class="ayuda"></p>
+      </section>
 
-    <button id="btn-reiniciar" class="secundario">Nueva consulta</button>
-  </main>
+      <!-- Emergencia -->
+      <section id="sec-emergencia" class="tarjeta emergencia oculto" role="alert">
+        <h2>⚠ Señal de alarma</h2>
+        <p id="msg-emergencia"></p>
+        <p class="grande">Llama al <a href="tel:123">123</a> o ve a urgencias ahora.</p>
+        <p class="ayuda">Mientras llega la ayuda: no comas ni tomes medicamentos sin indicación, y no te quedes solo.</p>
+        <div class="acciones">
+          <button id="btn-ver-resultado-emergencia" class="secundario">Ver posibles causas</button>
+          <button class="btn-pdf secundario">Descargar reporte PDF</button>
+        </div>
+      </section>
 
+      <!-- Resultado -->
+      <section id="sec-resultado" class="tarjeta oculto">
+        <h2>Posibles causas</h2>
+        <p id="triage" class="triage"></p>
+        <ol id="lista-resultado" class="resultado"></ol>
+        <p class="ayuda">Los porcentajes son estimaciones del modelo, no probabilidades clínicas.</p>
+        <div class="acciones">
+          <button id="btn-explicacion" class="secundario">¿Cómo llegaste a este resultado?</button>
+          <button class="btn-pdf secundario">Descargar reporte PDF</button>
+          <button id="btn-guardar" class="secundario">Guardar en mi historial</button>
+        </div>
+        <div id="explicacion" class="explicacion"></div>
+      </section>
+
+      <!-- Guardar en historial (consentimiento, Ley 1581) -->
+      <dialog id="dlg-guardar">
+        <form method="dialog" id="form-guardar">
+          <h3>Guardar en tu historial</h3>
+          <p class="ayuda">Usa un alias, no tu nombre real ni tu documento. Podrás ver y borrar tus consultas con ese alias.</p>
+          <label>Alias <input name="alias" required minlength="2" maxlength="40" placeholder="ej.: girasol27"></label>
+          <label class="check"><input type="checkbox" name="consentimiento" required>
+            Autorizo guardar los datos de esta consulta en este equipo para consultarlos después, según la Ley 1581 de 2012. Puedo borrarlos cuando quiera.</label>
+          <div class="acciones">
+            <button value="cancelar" formnovalidate class="secundario">Cancelar</button>
+            <button value="guardar">Guardar</button>
+          </div>
+          <p id="msg-guardar" class="ayuda"></p>
+        </form>
+      </dialog>
+
+      <!-- Historial -->
+      <section id="sec-historial" class="tarjeta oculto">
+        <h2>Mi historial</h2>
+        <form id="form-historial" class="entrada-texto">
+          <input name="alias" placeholder="Tu alias" required minlength="2">
+          <button>Buscar</button>
+        </form>
+        <ul id="lista-historial" class="historial"></ul>
+        <div id="detalle-historial"></div>
+        <button id="btn-cerrar-historial" class="secundario">Volver a la consulta</button>
+      </section>
+
+      <!-- Hipótesis en vivo y respuestas (corrección RF10) -->
+      <section id="sec-estado" class="tarjeta oculto">
+        <h3>Hipótesis actuales</h3>
+        <ul id="hipotesis" class="barras"></ul>
+        <h3>Tus respuestas <small class="ayuda">(puedes corregirlas)</small></h3>
+        <ul id="respuestas" class="respuestas"></ul>
+      </section>
+
+      <button id="btn-reiniciar" class="secundario">Nueva consulta</button>
+    </main>
+  </div>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/voz.js"></script>
+  <script src="js/avatar2d.js"></script>
+  <script src="js/mapa_cuerpo.js"></script>
+  <script src="js/reporte.js"></script>
   <script src="js/app.js"></script>
+  <script type="module" src="js/avatar3d.js"></script>
 </body>
 </html>

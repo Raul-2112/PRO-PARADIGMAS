@@ -4,14 +4,109 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MediLog · Administración</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
-<body>
+<body class="admin">
   <div class="aviso" role="note">MediLog es una <strong>orientación</strong> y no reemplaza la valoración de un profesional de la salud.</div>
+  <header class="cabecera">
+    <span class="marca">Medi<b>Log</b> · Administración</span>
+    <nav><a href="/" class="enlace">Volver a la consulta</a></nav>
+  </header>
   <main>
-    <h1>Administración de la base de conocimiento</h1>
-    <p class="ayuda">Pendiente: fase 3 (RF13). Aquí se agregarán enfermedades y síntomas sin tocar el código.</p>
-    <p><a href="/">Volver a la consulta</a></p>
+    <p class="ayuda">Agrega enfermedades y síntomas sin tocar el código. Se guardan en <code>backend/persist/kb_custom.db</code> y se cargan al arrancar el servidor. La base original (archivos <code>.pl</code>) es de solo lectura desde aquí.</p>
+
+    <div id="resumen" class="resumen"></div>
+
+    <div class="pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="tab-enfermedades">Enfermedades</button>
+      <button role="tab" aria-selected="false" data-tab="tab-sintomas">Síntomas</button>
+      <button role="tab" aria-selected="false" data-tab="tab-nueva-enf">Nueva enfermedad</button>
+      <button role="tab" aria-selected="false" data-tab="tab-nuevo-sint">Nuevo síntoma</button>
+    </div>
+
+    <!-- Lista de enfermedades -->
+    <section id="tab-enfermedades" class="tarjeta tab">
+      <div class="filtros">
+        <input id="f-texto" type="search" placeholder="Buscar por nombre, id o CIE-10…">
+        <select id="f-sistema"><option value="">Todos los sistemas</option></select>
+        <select id="f-gravedad">
+          <option value="">Toda gravedad</option>
+          <option>leve</option><option>moderada</option><option>alta</option><option>critica</option>
+        </select>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Enfermedad</th><th>CIE-10</th><th>Sistema</th><th>Gravedad</th><th>Prevalencia</th><th>Síntomas</th><th></th></tr></thead>
+          <tbody id="tbody-enf"></tbody>
+        </table>
+      </div>
+      <p class="ayuda" id="conteo-enf"></p>
+      <div id="detalle-enf"></div>
+    </section>
+
+    <!-- Lista de síntomas -->
+    <section id="tab-sintomas" class="tarjeta tab oculto">
+      <div class="filtros">
+        <input id="f-sint" type="search" placeholder="Buscar síntoma…">
+        <select id="f-zona"><option value="">Todas las zonas</option></select>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Id</th><th>Etiqueta</th><th>Pregunta</th><th>Zona</th><th>Usos</th><th></th></tr></thead>
+          <tbody id="tbody-sint"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Nueva enfermedad -->
+    <section id="tab-nueva-enf" class="tarjeta tab oculto">
+      <h2>Nueva enfermedad</h2>
+      <form id="form-enf">
+        <div class="fila">
+          <label>Id <input name="id" required pattern="[a-z][a-z0-9_]{1,40}" placeholder="ej.: hepatitis_b"></label>
+          <label>CIE-10 <input name="cie10" required placeholder="ej.: B16"></label>
+          <label>Nombre <input name="nombre" required></label>
+        </div>
+        <div class="fila">
+          <label>Sistema <select name="sistema" id="sel-sistema" required></select></label>
+          <label>Gravedad
+            <select name="gravedad"><option>leve</option><option selected>moderada</option><option>alta</option><option>critica</option></select>
+          </label>
+          <label>Prevalencia
+            <select name="prevalencia"><option>alta</option><option selected>media</option><option>baja</option></select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>Síntomas (mínimo 4). MB: cuánto sube la certeza si está presente; MD: cuánto baja si está ausente (0 a 1).</legend>
+          <div id="filas-sintomas" style="display:grid;gap:6px;width:100%"></div>
+          <button type="button" id="btn-mas-sintoma" class="secundario">+ Agregar síntoma</button>
+        </fieldset>
+        <label>Exámenes sugeridos (uno por línea) <textarea name="examenes" rows="2" required></textarea></label>
+        <label>Especialista <input name="especialista" required value="Medicina general"></label>
+        <label>Recomendaciones generales (una por línea) <textarea name="recomendaciones" rows="2"></textarea></label>
+        <label>Fuente médica <input name="fuente" placeholder="ej.: OMS, nota descriptiva…"></label>
+        <button>Guardar enfermedad</button>
+        <p id="msg-enf" role="status"></p>
+      </form>
+      <datalist id="lista-sintomas"></datalist>
+    </section>
+
+    <!-- Nuevo síntoma -->
+    <section id="tab-nuevo-sint" class="tarjeta tab oculto">
+      <h2>Nuevo síntoma</h2>
+      <form id="form-sint">
+        <div class="fila">
+          <label>Id <input name="id" required pattern="[a-z][a-z0-9_]{1,40}" placeholder="ej.: dolor_dental"></label>
+          <label>Etiqueta <input name="etiqueta" required placeholder="ej.: Dolor de muela"></label>
+          <label>Zona del cuerpo <select name="zona" id="sel-zona" required></select></label>
+        </div>
+        <label>Pregunta que hará la Dra. Lia <input name="pregunta" required placeholder="¿Te duele alguna muela?"></label>
+        <label>Sinónimos para texto libre y voz (separados por coma) <input name="sinonimos" placeholder="dolor de muela, me duele una muela"></label>
+        <button>Guardar síntoma</button>
+        <p id="msg-sint" role="status"></p>
+      </form>
+    </section>
   </main>
   <script src="js/api.js"></script>
   <script src="js/admin.js"></script>

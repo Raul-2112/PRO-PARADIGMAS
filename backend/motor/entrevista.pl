@@ -5,14 +5,19 @@
       1. Tamizaje de alarma pendiente.
       2. Encadenamiento hacia atrás: si el líder supera 0.60, confirmar
          su síntoma de mayor peso aún no preguntado.
-      3. Síntoma que más separa a las 5 hipótesis principales:
+      3. Si el líder supera 0.80 sin ventaja suficiente, el síntoma que
+         más separa a las 2 primeras (si no queda ninguno, se para).
+      4. Síntoma que más separa a las 5 hipótesis principales:
            score(S) = Σ CF_d·|w(d,S) − w̄(S)| + 0.1·Σ CF_d·w(d,S)
 
-    Parada: líder > 0.80 y le saca 0.20 al segundo, o 20 preguntas, o
-    no quedan síntomas por preguntar, o se activa una alarma.
+    Parada: tras al menos 3 preguntas, líder > 0.80 y le saca 0.20 al
+    segundo; o 20 preguntas; o no quedan síntomas por preguntar; o se
+    activa una alarma. Antes de dar el resultado se revisan las alarmas
+    a las que solo les falta un síntoma (pregunta_seguridad/2).
 */
 
 max_preguntas(20).
+min_preguntas(3).       % confirmar al líder antes de concluir
 umbral_lider(0.80).
 ventaja_lider(0.20).
 umbral_hacia_atras(0.60).
@@ -23,6 +28,11 @@ siguiente_pregunta(Sid, Top, S) :-
     ;   Top = [CF1-Lider|_], umbral_hacia_atras(U), CF1 > U,
         mejor_sintoma_lider(Sid, Lider, S)
     ->  true
+    ;   Top = [CF1-_|_], umbral_lider(U), CF1 > U
+    ->  % Líder seguro pero sin ventaja suficiente: solo vale la pena
+        % separarlo del segundo. Si ya no hay nada que los separe, se para.
+        primeros(2, Top, Top2),
+        mejor_discriminante(Sid, Top2, S)
     ;   mejor_discriminante(Sid, Top, S)
     ).
 
@@ -52,10 +62,25 @@ aporte(Media, CF-W, A0, A) :- A is A0 + CF * abs(W - Media) + 0.1 * CF * W.
 
 parar(Sid, _) :-
     num_preguntas(Sid, N), max_preguntas(Max), N >= Max, !.
-parar(_, [C1-_|Resto]) :-
+parar(Sid, [C1-_|Resto]) :-
+    num_preguntas(Sid, N), min_preguntas(Min), N >= Min,
     umbral_lider(U), C1 > U,
     ( Resto = [C2-_|_] -> true ; C2 = 0 ),
     ventaja_lider(V), C1 - C2 >= V.
+
+/*  Verificación de seguridad antes del resultado: si a una alarma solo le
+    falta un síntoma (aún no preguntado) y ya tiene al menos un síntoma
+    presente, se pregunta ese síntoma antes de concluir. Así ninguna
+    alarma "casi completa" queda sin revisar.
+*/
+pregunta_seguridad(Sid, S) :-
+    num_preguntas(Sid, N), max_preguntas(Max), N < Max,
+    alarma(_, Condiciones, _, _),
+    partition([C]>>condicion_cumplida(Sid, C), Condiciones, Cumplidas, Faltan),
+    Faltan = [S], S \= ctx(_),
+    \+ respondido(Sid, S),
+    member(C0, Cumplidas), C0 \= ctx(_),
+    !.
 
 /*  paso(+Sid, -Paso): el único objeto que devuelve la API.
       tipo: inicio | pregunta | resultado | emergencia
@@ -71,7 +96,8 @@ paso(Sid, Paso) :-
     ;   Top == [], \+ pregunta_tamizaje(Sid, _)
     ->  Tipo = inicio, Preg = null, Alarma = null, Avatar = saludo
     ;   (   pregunta_tamizaje(Sid, S) -> true   % seguridad antes que parada
-        ;   \+ parar(Sid, Top), siguiente_pregunta(Sid, Top, S)
+        ;   \+ parar(Sid, Top), siguiente_pregunta(Sid, Top, S) -> true
+        ;   pregunta_seguridad(Sid, S)          % última revisión de alarmas
         )
     ->  Tipo = pregunta, Alarma = null, Avatar = hablando,
         fijar_pregunta_actual(Sid, S),
