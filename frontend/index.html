@@ -34,7 +34,8 @@
       <div class="controles-voz">
         <button id="btn-silencio" class="secundario" aria-pressed="false" title="Silenciar la voz">🔊 Voz</button>
         <button id="btn-modo-voz" class="secundario" aria-pressed="false" title="Consulta completa por voz (Chrome o Edge)">🎙 Modo voz</button>
-        <button id="btn-avatar" class="secundario" title="Cambiar entre avatar 3D y 2D">3D / 2D</button>
+        <button id="btn-avatar" class="secundario" aria-pressed="true" title="Cambiar entre vista 3D y 2D">3D / 2D</button>
+        <button id="btn-estilo" class="secundario activo" aria-pressed="true" title="Cambiar estilo visual entre Micro-Voxel / Pixel y Editorial Clay">Estilo: Voxel</button>
       </div>
       <details class="ajustes">
         <summary>Ajustes de voz</summary>
@@ -197,13 +198,21 @@
     </main>
   </div>
 
+  <footer class="footer-superr">
+    MediLog · Orientación clínica académica con SWI-Prolog y factores de certeza MYCIN. En una emergencia llama al <a href="tel:123">123</a>.
+  </footer>
+
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/voz.js"></script>
   <script src="js/avatar2d.js"></script>
+  <script src="js/avatar2d_pixel.js"></script>
   <script src="js/mapa_cuerpo.js"></script>
   <script src="js/reporte.js"></script>
   <script src="js/app.js"></script>
   <script type="module" src="js/avatar3d.js"></script>
+  <script type="module" src="js/avatar3d_voxel.js"></script>
+  <script type="module" src="js/mapa_cuerpo_3d.js"></script>
+  <script type="module" src="js/mapa_cuerpo_3d_voxel.js"></script>
 </body>
 </html>

@@ -9,10 +9,22 @@ texto_a_sintomas(Texto, Sintomas) :-
     findall(S,
             (   ( sintoma(S, Frase, _, _) ; sinonimo(S, Frase) ),
                 normalizar(Frase, NF),
-                sub_string(N, _, _, _, NF)
+                sub_string(N, Pos, _, _, NF),
+                \+ negado_en(N, Pos)
             ),
             S0),
     sort(S0, Sintomas).
+
+negado_en(N, Pos) :-
+    Fin is Pos + 1,
+    Ini is max(0, Fin - 22),
+    Len is Fin - Ini,
+    sub_string(N, Ini, Len, _, Ventana),
+    member(Neg, [" no ", " sin ", " ni ", " nunca ", " tampoco "]),
+    sub_string(Ventana, PNeg, _, _, Neg),
+    sub_string(Ventana, PNeg, _, 0, Cola),
+    \+ sub_string(Cola, _, _, _, " pero "),
+    !.
 
 %   minúsculas, sin tildes, signos -> espacio, rodeado de espacios.
 normalizar(Texto, Normal) :-

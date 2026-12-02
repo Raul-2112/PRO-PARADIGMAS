@@ -73,6 +73,7 @@ const MapaCuerpo = (() => {
     activar(extra.querySelector('[data-region="general"]'));
 
     return {
+      tipo: '2d',
       // Resalta las regiones que tienen síntomas seleccionados.
       marcar(zonasConSeleccion) {
         const z = new Set(zonasConSeleccion);
@@ -85,6 +86,14 @@ const MapaCuerpo = (() => {
           b.classList.toggle('con-sintomas', !!def[1] && def[1].some((x) => z.has(x)));
         }
       },
+      activarZona(zonas) {
+        if (!zonas) { activar(extra.querySelector('[data-region="todos"]')); return; }
+        const b = BOTONES.find((x) => x[1] && x[1].length === zonas.length && x[1].every((z, i) => z === zonas[i]));
+        if (b) { activar(extra.querySelector(`[data-region="${b[0]}"]`)); return; }
+        const reg = Object.entries(REGIONES).find(([, r]) => r.zonas.some((z) => zonas.includes(z)));
+        activar(reg ? el.querySelector(`.region[data-region="${reg[0]}"]`) : null);
+      },
+      destruir() { el.innerHTML = ''; },
     };
   }
 

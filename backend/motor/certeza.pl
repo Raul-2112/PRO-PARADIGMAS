@@ -61,10 +61,29 @@ temporada(_, T) :-
     date_time_value(month, Fecha, Mes),
     (   memberchk(Mes, [4, 5, 10, 11]) -> T = lluvias ; T = seca ).
 
-%   ranking(+Sid, -Top5): lista CF-Enf ordenada de mayor a menor.
+gravedad_orden(critica,  4).
+gravedad_orden(alta,     3).
+gravedad_orden(moderada, 2).
+gravedad_orden(leve,     1).
+
+prevalencia_orden(alta,  3).
+prevalencia_orden(media, 2).
+prevalencia_orden(baja,  1).
+
+%   ranking(+Sid, -Top5): lista CF-Enf ordenada de mayor a menor, filtrando CF > 0.0
+%   y desempatando por gravedad y prevalencia (y luego alfabéticamente).
 ranking(Sid, Top) :-
-    findall(CF-Enf,
-            ( hipotesis(Sid, Enf), \+ descartada(Sid, Enf, _), cf(Sid, Enf, CF) ),
+    findall(orden(NegCF, NegGO, NegPO, Enf)-(CF-Enf),
+            ( hipotesis(Sid, Enf),
+              \+ descartada(Sid, Enf, _),
+              cf(Sid, Enf, CF),
+              CF > 0.0,
+              enfermedad(Enf, _, _, _, G, P),
+              gravedad_orden(G, GO),
+              prevalencia_orden(P, PO),
+              NegCF is -CF, NegGO is -GO, NegPO is -PO
+            ),
             L),
-    sort(1, @>=, L, Ordenada),
-    primeros(5, Ordenada, Top).
+    sort(1, @=<, L, Ordenada),
+    pairs_values(Ordenada, Pares),
+    primeros(5, Pares, Top).

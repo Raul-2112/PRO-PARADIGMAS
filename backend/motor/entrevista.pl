@@ -93,7 +93,8 @@ paso(Sid, Paso) :-
     (   alarma_activa(Sid, AId, Msg, _)
     ->  Tipo = emergencia, Preg = null,
         Alarma = _{id:AId, mensaje:Msg}, Avatar = emergencia
-    ;   Top == [], \+ pregunta_tamizaje(Sid, _)
+    ;   ( \+ respuesta(Sid, _, si) ; Top == [], N =:= 0 ),
+        \+ pregunta_tamizaje(Sid, _)
     ->  Tipo = inicio, Preg = null, Alarma = null, Avatar = saludo
     ;   (   pregunta_tamizaje(Sid, S) -> true   % seguridad antes que parada
         ;   \+ parar(Sid, Top), siguiente_pregunta(Sid, Top, S) -> true

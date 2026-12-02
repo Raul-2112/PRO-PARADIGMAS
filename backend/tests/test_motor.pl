@@ -120,6 +120,29 @@ test(correccion_recalcula) :-
     num_preguntas(Sid, N),
     assertion(N =:= 2).
 
+test(ranking_filtra_refutadas_y_desempata) :-
+    caso([estornudos=si, fiebre=no, congestion_nasal=no, dolor_garganta=no, picazon_ojos=no], Sid),
+    ranking(Sid, Top),
+    forall(member(CF-_, Top), assertion(CF > 0.0)),
+    caso([fiebre=si], S2),
+    ranking(S2, Top2),
+    (   append(_, [CF-E1, CF-E2|_], Top2)
+    ->  enfermedad(E1, _, _, _, G1, P1),
+        enfermedad(E2, _, _, _, G2, P2),
+        gravedad_orden(G1, GO1), gravedad_orden(G2, GO2),
+        prevalencia_orden(P1, PO1), prevalencia_orden(P2, PO2),
+        assertion(GO1 >= GO2),
+        ( GO1 =:= GO2 -> assertion(PO1 >= PO2) ; true )
+    ;   true
+    ).
+
+test(guardar_paciente_whitelist) :-
+    nueva_consulta(Sid),
+    guardar_paciente(Sid, _{edad:30, sexo:f, campo_malicioso:hack}),
+    assertion(paciente(Sid, edad, 30)),
+    assertion(paciente(Sid, sexo, f)),
+    assertion(\+ paciente(Sid, campo_malicioso, _)).
+
 :- end_tests(certeza).
 
 % ------------------------------------------------------------- Alarmas
@@ -304,5 +327,16 @@ test(texto_libre) :-
     assertion(memberchk(fiebre, Ss)),
     assertion(memberchk(dolor_cabeza, Ss)),
     assertion(memberchk(diarrea, Ss)).
+
+test(texto_libre_niega_sintoma) :-
+    texto_a_sintomas("tengo fiebre pero no tengo dolor de cabeza", S1),
+    assertion(memberchk(fiebre, S1)),
+    assertion(\+ memberchk(dolor_cabeza, S1)),
+    texto_a_sintomas("sin fiebre pero con tos", S2),
+    assertion(\+ memberchk(fiebre, S2)),
+    assertion(memberchk(tos, S2)),
+    texto_a_sintomas("no tengo fiebre ni tos", S3),
+    assertion(\+ memberchk(fiebre, S3)),
+    assertion(\+ memberchk(tos, S3)).
 
 :- end_tests(entrevista).

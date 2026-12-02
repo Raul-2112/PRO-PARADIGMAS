@@ -195,6 +195,9 @@ enfermedad_json(E, _{ id:E, cie10:Cie, nombre:N, sistema:Sis, gravedad:G,
     findall(F, fuente(E, F), Fs).
 
 api_sintomas(_) :-
+    catch(with_mutex(medilog, listar_sintomas), E, responder_error(E)).
+
+listar_sintomas :-
     findall(_{id:S, etiqueta:L, zona:Z}, sintoma(S, L, _, Z), Ls),
     reply_json_dict(Ls).
 
@@ -210,6 +213,8 @@ interpretar(Texto, _{valor:V, sintomas:Ss}) :-
 
 valor_en(N, nose) :- member(F, [" no se ", " no estoy segur", " tal vez ", " quizas ", " no recuerdo "]),
                      sub_string(N, _, _, _, F), !.
+valor_en(N, si)   :- member(F, [" si ", " claro ", " correcto "]),
+                     sub_string(N, 0, _, _, F), !.
 valor_en(N, no)   :- member(F, [" no ", " nunca ", " negativo ", " para nada ", " tampoco "]),
                      sub_string(N, _, _, _, F), !.
 valor_en(N, si)   :- member(F, [" si ", " claro ", " correcto ", " afirmativo ", " un poco ",

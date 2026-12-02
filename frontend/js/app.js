@@ -20,27 +20,70 @@ const estado = {
   porId: {},                  // id -> {etiqueta, zona}
   seleccionados: new Set(),
   zonasVisibles: ['general'],
+  seccionPrevia: null,
+  estadoPrevioVisible: false,
   ocupado: false,
   modoVoz: false,
   generacion: 0,              // invalida diálogos de voz de una consulta anterior
 };
 
-// =================================================================== Avatar
+// =================================================================== Avatar y mapa corporal
 let avatar = null;
-let prefAvatar = localStorage.getItem('medilog.avatar') || '3d';
+let mapa = null;
+let prefAvatar = localStorage.getItem('medilog.avatar') === '2d' ? '2d' : '3d';
+let prefEstilo = localStorage.getItem('medilog.estilo') === 'clay' ? 'clay' : 'voxel';
 
 function montarAvatar() {
   const escena = $('#escena');
   const estadoActual = $('#panel-avatar').dataset.estado || 'saludo';
   if (avatar) avatar.destruir();
   avatar = null;
-  if (prefAvatar === '3d' && window.Avatar3D) {
-    try { avatar = window.Avatar3D.montar(escena); } catch (e) { console.warn('Avatar 3D no disponible:', e); }
+  if (prefAvatar === '3d') {
+    const impl3d = prefEstilo === 'voxel'
+      ? window.Avatar3DVoxel
+      : (window.Avatar3DClay || window.Avatar3D);
+    if (impl3d) {
+      try { avatar = impl3d.montar(escena); } catch (e) { console.warn('Avatar 3D no disponible:', e); }
+    }
   }
-  if (!avatar) avatar = Avatar2D.montar(escena);
+  if (!avatar) {
+    const impl2d = prefEstilo === 'voxel' && window.Avatar2DPixel
+      ? window.Avatar2DPixel
+      : (window.Avatar2DSvg || Avatar2D);
+    avatar = impl2d.montar(escena);
+  }
   avatar.setEstado(estadoActual);
+  pintarControles();
 }
-window.addEventListener('avatar3d-listo', () => { if (prefAvatar === '3d') montarAvatar(); });
+
+function alElegirZona(zonas, titulo) {
+  estado.zonasVisibles = zonas;
+  $('#titulo-zona').textContent = titulo;
+  $('#buscar-sintoma').value = '';
+  pintarChips();
+}
+
+function montarMapa() {
+  const cont = $('#mapa-cuerpo');
+  if (mapa && typeof mapa.destruir === 'function') mapa.destruir();
+  mapa = null;
+  if (prefAvatar === '3d') {
+    const impl3d = prefEstilo === 'voxel'
+      ? window.MapaCuerpo3DVoxel
+      : (window.MapaCuerpo3DClay || window.MapaCuerpo3D);
+    if (impl3d) {
+      try { mapa = impl3d.montar(cont, alElegirZona); } catch (e) { console.warn('Mapa 3D no disponible:', e); }
+    }
+  }
+  if (!mapa) mapa = MapaCuerpo.montar(cont, alElegirZona);
+  if (typeof mapa.activarZona === 'function') mapa.activarZona(estado.zonasVisibles);
+  mapa.marcar([...estado.seleccionados].map((id) => estado.porId[id]?.zona));
+}
+
+window.addEventListener('avatar3d-listo', () => { if (prefAvatar === '3d' && prefEstilo === 'clay') montarAvatar(); });
+window.addEventListener('avatar3dvoxel-listo', () => { if (prefAvatar === '3d' && prefEstilo === 'voxel') montarAvatar(); });
+window.addEventListener('mapa3d-listo', () => { if (prefAvatar === '3d' && prefEstilo === 'clay') montarMapa(); });
+window.addEventListener('mapa3dvoxel-listo', () => { if (prefAvatar === '3d' && prefEstilo === 'voxel') montarMapa(); });
 Voz.alEventos({ boca: (a) => avatar && avatar.boca(a) });
 
 function ponerEstado(e) {
@@ -97,15 +140,21 @@ async function iniciar() {
   estado.paciente = null;
   estado.ultimoPaso = null;
   estado.seleccionados = new Set();
+  estado.zonasVisibles = ['general'];
+  estado.seccionPrevia = null;
+  estado.estadoPrevioVisible = false;
   $('#form-paciente').reset();
   $('#texto-sintomas').value = '';
   $('#texto-respuesta').value = '';
+  $('#buscar-sintoma').value = '';
+  $('#titulo-zona').textContent = 'Síntomas generales';
   $('#explicacion').innerHTML = '';
   $('#porque').textContent = '';
   $('#msg-sintomas').textContent = '';
   $('#sec-estado').classList.add('oculto');
   actualizarEmbarazo();
   if (!estado.catalogo.length) await cargarCatalogo();
+  if (mapa && typeof mapa.activarZona === 'function') mapa.activarZona(estado.zonasVisibles);
   pintarChips();
   mostrar('#sec-paciente');
   if (estado.modoVoz) dialogoPaciente(estado.generacion);
@@ -157,14 +206,7 @@ async function cargarCatalogo() {
   for (const s of estado.catalogo) estado.porId[s.id] = s;
 }
 
-const mapa = MapaCuerpo.montar($('#mapa-cuerpo'), (zonas, titulo) => {
-  estado.zonasVisibles = zonas;
-  $('#titulo-zona').textContent = titulo;
-  $('#buscar-sintoma').value = '';
-  pintarChips();
-});
-
-function sinTildes(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function sinTildes(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
 function pintarChips() {
   const filtro = sinTildes($('#buscar-sintoma').value.trim());
@@ -188,10 +230,14 @@ function pintarChips() {
   if (!lista.length) cont.innerHTML = '<span class="ayuda">Sin coincidencias.</span>';
   const sel = [...estado.seleccionados].map((id) => estado.porId[id]?.etiqueta || id);
   $('#seleccionados').textContent = sel.join(', ') || 'ninguno';
-  mapa.marcar([...estado.seleccionados].map((id) => estado.porId[id]?.zona));
+  if (mapa) mapa.marcar([...estado.seleccionados].map((id) => estado.porId[id]?.zona));
 }
 $('#buscar-sintoma').addEventListener('input', () => {
   estado.zonasVisibles = null;
+  if (!$('#buscar-sintoma').value.trim()) {
+    $('#titulo-zona').textContent = 'Todos los síntomas';
+    if (mapa && typeof mapa.activarZona === 'function') mapa.activarZona(null);
+  }
   pintarChips();
 });
 
@@ -399,11 +445,27 @@ $('#form-guardar').addEventListener('submit', async (e) => {
 $('#btn-ver-historial').onclick = () => {
   estado.generacion++;
   Voz.detenerEscucha();
+  Voz.callar();
+  const visibles = SECCIONES.filter((s) => s !== '#sec-historial' && !$(s).classList.contains('oculto'));
+  if (visibles.length) {
+    estado.seccionPrevia = visibles;
+    estado.estadoPrevioVisible = !$('#sec-estado').classList.contains('oculto');
+  }
+  $('#sec-estado').classList.add('oculto');
   mostrar('#sec-historial');
   const alias = localStorage.getItem('medilog.alias');
   if (alias) { $('#form-historial').alias.value = alias; buscarHistorial(alias); }
 };
-$('#btn-cerrar-historial').onclick = () => iniciar();
+$('#btn-cerrar-historial').onclick = () => {
+  if (estado.consultaId && estado.seccionPrevia && estado.seccionPrevia.length) {
+    mostrar(...estado.seccionPrevia);
+    if (estado.estadoPrevioVisible) $('#sec-estado').classList.remove('oculto');
+    estado.seccionPrevia = null;
+    estado.estadoPrevioVisible = false;
+  } else {
+    iniciar();
+  }
+};
 $('#form-historial').onsubmit = (e) => { e.preventDefault(); buscarHistorial(e.target.alias.value.trim()); };
 
 async function buscarHistorial(alias) {
@@ -426,7 +488,13 @@ async function buscarHistorial(alias) {
       };
       ul.appendChild(li);
     }
-  } catch (err) { ul.innerHTML = `<li class="ayuda">${err.message}</li>`; }
+  } catch (err) {
+    ul.innerHTML = '';
+    const li = document.createElement('li');
+    li.className = 'ayuda';
+    li.textContent = err.message;
+    ul.appendChild(li);
+  }
 }
 
 async function verDetalle(id) {
@@ -449,10 +517,18 @@ async function verDetalle(id) {
 // ================================================================ Controles de voz y avatar
 function pintarControles() {
   const c = Voz.cfg;
+  const es3d = avatar ? avatar.tipo === '3d' : prefAvatar === '3d';
+  const esVoxel = prefEstilo === 'voxel';
   $('#btn-silencio').textContent = c.silencio ? '🔇 Sin voz' : '🔊 Voz';
   $('#btn-silencio').setAttribute('aria-pressed', c.silencio);
   $('#btn-modo-voz').setAttribute('aria-pressed', estado.modoVoz);
   $('#btn-modo-voz').classList.toggle('activo', estado.modoVoz);
+  $('#btn-avatar').textContent = es3d ? 'Vista: 3D' : 'Vista: 2D';
+  $('#btn-avatar').setAttribute('aria-pressed', es3d);
+  $('#btn-avatar').classList.toggle('activo', es3d);
+  $('#btn-estilo').textContent = esVoxel ? 'Estilo: Voxel' : 'Estilo: Clay';
+  $('#btn-estilo').setAttribute('aria-pressed', esVoxel);
+  $('#btn-estilo').classList.toggle('activo', esVoxel);
   $('#voz-velocidad').value = c.velocidad;
   $('#voz-tono').value = c.tono;
 }
@@ -472,7 +548,14 @@ $('#btn-avatar').onclick = () => {
   prefAvatar = avatar && avatar.tipo === '3d' ? '2d' : '3d';
   localStorage.setItem('medilog.avatar', prefAvatar);
   montarAvatar();
-  if (prefAvatar === '3d' && avatar.tipo !== '3d') avisoVoz('Tu navegador no puede mostrar el avatar 3D; uso el 2D.');
+  montarMapa();
+  if (prefAvatar === '3d' && avatar.tipo !== '3d') avisoVoz('Tu navegador no puede mostrar la vista 3D; uso la 2D.');
+};
+$('#btn-estilo').onclick = () => {
+  prefEstilo = prefEstilo === 'voxel' ? 'clay' : 'voxel';
+  localStorage.setItem('medilog.estilo', prefEstilo);
+  montarAvatar();
+  montarMapa();
 };
 $('#btn-modo-voz').onclick = () => {
   if (!estado.modoVoz && !Voz.puedeEscuchar) {
@@ -646,6 +729,7 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 montarAvatar();
+montarMapa();
 pintarControles();
 pintarVoces();
 if (!Voz.puedeHablar) avisoVoz('Tu navegador no tiene voz sintetizada: verás los subtítulos.');

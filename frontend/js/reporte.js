@@ -9,8 +9,8 @@ const Reporte = (() => {
     autocuidado: 'AUTOCUIDADO: cuidados en casa; consulta si empeoras.',
   };
   const COLOR_NIVEL = {
-    emergencia: [192, 57, 43], urgente: [214, 120, 30],
-    cita_prioritaria: [190, 150, 30], autocuidado: [46, 125, 80],
+    emergencia: [180, 35, 24], urgente: [206, 80, 10],
+    cita_prioritaria: [176, 125, 20], autocuidado: [22, 101, 52],
   };
   const VALOR = { si: 'Sí', no: 'No', nose: 'No sé' };
   const ANTECEDENTES = {
@@ -27,7 +27,7 @@ const Reporte = (() => {
     let y = 18;
 
     const salto = (h) => { if (y + h > 280) { pie(); doc.addPage(); y = 18; } };
-    const texto = (t, { tam = 10, negrita = false, color = [30, 39, 51], sangria = 0 } = {}) => {
+    const texto = (t, { tam = 10, negrita = false, color = [23, 23, 23], sangria = 0 } = {}) => {
       doc.setFont('helvetica', negrita ? 'bold' : 'normal');
       doc.setFontSize(tam);
       doc.setTextColor(...color);
@@ -35,37 +35,40 @@ const Reporte = (() => {
       for (const l of lineas) { salto(tam * 0.5); doc.text(l, M + sangria, y); y += tam * 0.45; }
       y += 1;
     };
-    const titulo = (t) => { y += 3; salto(10); texto(t, { tam: 13, negrita: true, color: [31, 122, 140] }); };
+    const titulo = (t) => { y += 3; salto(10); texto(t, { tam: 13, negrita: true, color: [31, 34, 40] }); };
     function pie() {
-      doc.setFontSize(8); doc.setTextColor(120);
+      doc.setFontSize(8); doc.setTextColor(82, 87, 96);
       doc.text('MediLog es una orientación y no reemplaza la valoración de un profesional de la salud. Emergencias: 123.', M, 290);
     }
 
-    // Encabezado
-    doc.setFillColor(31, 122, 140);
+    // Encabezado estilo Superr
+    doc.setFillColor(255, 111, 30);
     doc.rect(0, 0, 210, 12, 'F');
-    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    doc.setDrawColor(23, 23, 23);
+    doc.setLineWidth(0.4);
+    doc.line(0, 12, 210, 12);
+    doc.setTextColor(23, 23, 23); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
     doc.text('MediLog · Reporte de orientación de la Dra. Lia', M, 8);
     y = 20;
-    texto('Fecha: ' + new Date().toLocaleString('es-CO'), { tam: 9, color: [90, 100, 110] });
+    texto('Fecha: ' + new Date().toLocaleString('es-CO'), { tam: 9, color: [82, 87, 96] });
 
     // Triage
     const nivel = paso.triage;
     salto(14);
     doc.setFillColor(...COLOR_NIVEL[nivel]);
     doc.roundedRect(M, y, ANCHO, 11, 2, 2, 'F');
-    doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.setTextColor(251, 251, 252); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
     doc.text(NIVELES[nivel], M + 3, y + 7);
     y += 15;
-    if (paso.alarma) texto('Señal de alarma: ' + paso.alarma.mensaje, { negrita: true, color: [192, 57, 43] });
+    if (paso.alarma) texto('Señal de alarma: ' + paso.alarma.mensaje, { negrita: true, color: [180, 35, 24] });
 
     // Paciente
     titulo('Datos del paciente');
     const p = paciente || {};
     const ant = (p.antecedentes || []).map((a) => ANTECEDENTES[a] || a).join(', ') || 'ninguno';
     const via = (p.viajes || []).map((v) => VIAJES[v] || v).join(', ') || 'ninguno';
-    texto(`Edad: ${p.edad ?? '—'} años · Sexo: ${p.sexo === 'f' ? 'femenino' : p.sexo === 'm' ? 'masculino' : '—'}` +
-          `${p.embarazo ? ' · Embarazo' : ''} · Duración de los síntomas: ${p.duracion ?? '—'} días`);
+    texto(`Edad: ${p.edad ?? '-'} años · Sexo: ${p.sexo === 'f' ? 'femenino' : p.sexo === 'm' ? 'masculino' : '-'}` +
+          `${p.embarazo ? ' · Embarazo' : ''} · Duración de los síntomas: ${p.duracion ?? '-'} días`);
     texto(`Antecedentes: ${ant}. Viajes o lugar: ${via}.`);
 
     // Diagnóstico diferencial
@@ -74,9 +77,9 @@ const Reporte = (() => {
     paso.hipotesis.forEach((h, i) => {
       salto(20);
       const pct = Math.round(h.cf * 100);
-      texto(`${i + 1}. ${h.sospecha ? 'Sospecha de ' : ''}${h.nombre} (CIE-10 ${h.cie10}) — ${pct} %`, { negrita: true, tam: 11 });
-      doc.setFillColor(230, 236, 241); doc.rect(M, y - 2.5, ANCHO, 2.2, 'F');
-      doc.setFillColor(31, 122, 140); doc.rect(M, y - 2.5, ANCHO * h.cf, 2.2, 'F');
+      texto(`${i + 1}. ${h.sospecha ? 'Sospecha de ' : ''}${h.nombre} (CIE-10 ${h.cie10}) - ${pct} %`, { negrita: true, tam: 11 });
+      doc.setFillColor(236, 238, 242); doc.rect(M, y - 2.5, ANCHO, 2.4, 'F');
+      doc.setFillColor(255, 111, 30); doc.rect(M, y - 2.5, ANCHO * h.cf, 2.4, 'F');
       y += 3.5;
       texto('Exámenes sugeridos: ' + h.examenes.join('; '), { tam: 9, sangria: 4 });
       texto('Especialista: ' + h.especialista, { tam: 9, sangria: 4 });

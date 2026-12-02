@@ -22,7 +22,7 @@ Generado por `swipl casos/validar.pl`. Los 2 primeros síntomas de cada caso son
 | c17 | infeccion_urinaria | 1 | infeccion_urinaria, diabetes_t1, diabetes_t2 | autocuidado | autocuidado | resultado | 3 |
 | c18 | calculos_renales | 1 | calculos_renales, intoxicacion_alimentaria, gastroenteritis | cita_prioritaria | cita_prioritaria | resultado | 4 |
 | c38 | hiperplasia_prostatica | 1 | hiperplasia_prostatica, prostatitis | autocuidado | autocuidado | resultado | 3 |
-| c20 | herpes_zoster | 1 | herpes_zoster, reaccion_picadura, dermatitis_contacto | cita_prioritaria | cita_prioritaria | resultado | 3 |
+| c20 | herpes_zoster | 1 | herpes_zoster, reaccion_picadura | cita_prioritaria | cita_prioritaria | resultado | 3 |
 | c21 | conjuntivitis | 1 | conjuntivitis, zika, rinitis_alergica | autocuidado | autocuidado | resultado | 3 |
 | c40 | amigdalitis | 1 | amigdalitis, faringitis_viral, escarlatina | autocuidado | autocuidado | resultado | 7 |
 | c22 | otitis_media | 1 | otitis_media, dengue, gripe | autocuidado | autocuidado | resultado | 7 |
@@ -33,7 +33,7 @@ Generado por `swipl casos/validar.pl`. Los 2 primeros síntomas de cada caso son
 | c37 | esguince | 1 | esguince | autocuidado | autocuidado | resultado | 3 |
 | c26 | hipotiroidismo | 1 | hipotiroidismo, estrenimiento_funcional, dermatitis_atopica | autocuidado | autocuidado | resultado | 3 |
 | c27 | diabetes_t2 | 1 | diabetes_t2, dislipidemia, infeccion_urinaria | cita_prioritaria | cita_prioritaria | resultado | 3 |
-| c29 | candidiasis_vaginal | 1 | candidiasis_vaginal, uretritis, vaginosis | autocuidado | autocuidado | resultado | 3 |
+| c29 | candidiasis_vaginal | 1 | candidiasis_vaginal | autocuidado | autocuidado | resultado | 3 |
 | c28 | depresion | 1 | depresion, insomnio, fibromialgia | cita_prioritaria | cita_prioritaria | resultado | 7 |
 | c36 | insomnio | 1 | insomnio, estres, ansiedad | autocuidado | autocuidado | resultado | 3 |
 | c35 | intoxicacion_alimentaria | 1 | intoxicacion_alimentaria, gastroenteritis, colecistitis | autocuidado | autocuidado | resultado | 6 |

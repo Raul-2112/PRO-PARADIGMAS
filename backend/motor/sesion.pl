@@ -26,10 +26,18 @@ limpiar_consultas_viejas :-
 
 existe_consulta(Id) :- consulta(Id, _), !.
 
+campo_paciente(edad).
+campo_paciente(sexo).
+campo_paciente(embarazo).
+campo_paciente(duracion).
+campo_paciente(antecedentes).
+campo_paciente(viajes).
+campo_paciente(temporada).
+
 %   guardar_paciente(+Id, +Dict): reemplaza todos los datos del paciente.
 guardar_paciente(Id, Dict) :-
     retractall(paciente(Id, _, _)),
-    forall(get_dict(K, Dict, V0),
+    forall(( campo_paciente(K), get_dict(K, Dict, V0) ),
            ( valor_prolog(V0, V), assertz(paciente(Id, K, V)) )).
 
 valor_prolog(S, A) :- string(S), !, atom_string(A, S).
