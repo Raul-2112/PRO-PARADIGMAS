@@ -982,19 +982,21 @@ function montar(contenedor) {
   luzContraluz.position.set(0.2, 2.4, -4.0);
   escena.add(luzContraluz);
 
-  // Medallón de fondo mate estilo papel Dew Drop + borde fino Charcoal (Superr)
+  // Medallon fondo + anillo separados sin z-fighting
   const haloFondo = new THREE.Mesh(
-    new THREE.CircleGeometry(1.52, 64),
-    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.halo }),
+    new THREE.CircleGeometry(1.48, 96),
+    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.halo, depthWrite: false, depthTest: false }),
   );
-  haloFondo.position.set(0, -0.48, -1.25);
+  haloFondo.position.set(0, -0.48, -1.40);
+  haloFondo.renderOrder = -2;
   escena.add(haloFondo);
 
   const anilloBorde = new THREE.Mesh(
-    new THREE.RingGeometry(1.515, 1.55, 72),
-    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.anillo, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(1.475, 1.515, 96),
+    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.anillo, side: THREE.DoubleSide, depthWrite: false, depthTest: false }),
   );
-  anilloBorde.position.set(0, -0.48, -1.23);
+  anilloBorde.position.set(0, -0.48, -1.38);
+  anilloBorde.renderOrder = -1;
   escena.add(anilloBorde);
 
   const m = construirPersonaje();

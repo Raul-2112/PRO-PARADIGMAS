@@ -1,6 +1,6 @@
 // ============================================================================
-// Mapa Corporal 3D Voxel (V2 - Voxels mas grandes y legibles)
-// Design System "Superr" - Three.js r160 (../vendor/three.module.js)
+// Mapa Corporal 3D Voxel Contiguo - Design System "Superr"
+// Motor: Three.js r160 (../vendor/three.module.js) - 100% procedural y offline.
 //
 // Contrato compatible con app.js:
 //   window.MapaCuerpo3DVoxel.montar(el, alElegir) -> { tipo, marcar, activarZona, destruir }
@@ -46,12 +46,12 @@ function construirRegionVoxel(coords, v, geom) {
     for (const [dx, dy, dz] of [[1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1], [1, 0, 1], [-1, 0, 1]]) {
       if (set.has(`${x + dx},${y + dy},${z + dz}`)) occ++;
     }
-    visibles.push({ x, y, z, ao: 1.03 - occ * 0.025 });
+    visibles.push({ x, y, z, ao: 1.015 - occ * 0.012 });
   }
 
   const mat = new THREE.MeshStandardMaterial({
     color: COLORES.base.clone(),
-    roughness: 0.76,
+    roughness: 0.72,
     metalness: 0.02,
   });
   const mesh = new THREE.InstancedMesh(geom, mat, Math.max(1, visibles.length));
@@ -98,20 +98,21 @@ function construirManiquiVoxel(v, geom) {
   const porRegion = {};
   const interactivos = [];
 
-  // Grilla chunky (v = 0.108) con proporciones iconicas y manos/pies articulados
   const defs = {
-    cabeza:  coordsElipsoide(0, 11.2, 0, 2.2, 2.5, 2.2),
-    cuello:  coordsCilindro(0, 8, 8, 0, 1.0, 1.0),
-    pecho:   coordsCilindro(0, 4, 7, 0, 2.7, 1.6),
-    abdomen: coordsCilindro(0, 1, 3, 0, 2.3, 1.5),
-    pelvis:  coordsCilindro(0, -1, 0, 0, 2.4, 1.6),
+    cabeza:  coordsElipsoide(0, 22, 0, 4.2, 4.8, 4.2),
+    cuello:  coordsCilindro(0, 15, 17, 0, 1.8, 1.8),
+    pecho:   coordsCilindro(0, 8, 14, 0, 5.2, 3.2),
+    abdomen: coordsCilindro(0, 2, 7, 0, 4.4, 2.9),
+    pelvis:  coordsCilindro(0, -3, 1, 0, 4.5, 3.0),
     extremidades: [
-      ...coordsCilindro(-4, 1, 7, 0, 0.9, 0.9),
-      ...coordsCilindro( 4, 1, 7, 0, 0.9, 0.9),
-      [-4, 0, 0], [4, 0, 0],
-      ...coordsCilindro(-1.5, -9, -2, 0, 1.0, 1.0),
-      ...coordsCilindro( 1.5, -9, -2, 0, 1.0, 1.0),
-      [-2, -9, 1], [-1, -9, 1], [1, -9, 1], [2, -9, 1],
+      ...coordsCilindro(-7, 2, 13, 0, 1.6, 1.6),
+      ...coordsCilindro( 7, 2, 13, 0, 1.6, 1.6),
+      ...coordsElipsoide(-7, 0.5, 0, 1.5, 1.5, 1.3),
+      ...coordsElipsoide( 7, 0.5, 0, 1.5, 1.5, 1.3),
+      ...coordsCilindro(-2.5, -18, -4, 0, 1.9, 1.9),
+      ...coordsCilindro( 2.5, -18, -4, 0, 1.9, 1.9),
+      ...coordsCilindro(-2.5, -18, -17, 1.8, 1.8, 2.2),
+      ...coordsCilindro( 2.5, -18, -17, 1.8, 1.8, 2.2),
     ],
   };
 
@@ -123,7 +124,7 @@ function construirManiquiVoxel(v, geom) {
     grupo.add(mesh);
   }
 
-  const pedestalCoords = coordsCilindro(0, -10, -10, 0, 4.4, 4.4);
+  const pedestalCoords = coordsCilindro(0, -20, -19, 0, 8.2, 8.2);
   const pedestal = construirRegionVoxel(pedestalCoords, v, geom);
   pedestal.material.color.setHex(0x22252a);
   grupo.add(pedestal);
@@ -154,7 +155,7 @@ function montar(el, alElegir) {
   camara.position.set(0, 0.28, 5.8);
   camara.lookAt(0, 0.12, 0);
 
-  escena.add(new THREE.HemisphereLight(0xfafbfc, 0x9aa3af, 1.26));
+  escena.add(new THREE.HemisphereLight(0xfafbfc, 0x9aa3af, 1.25));
   const key = new THREE.DirectionalLight(0xfff8f0, 2.0);
   key.position.set(2.5, 3.8, 4.2);
   escena.add(key);
@@ -162,8 +163,9 @@ function montar(el, alElegir) {
   rim.position.set(-2.8, 1.5, -3.0);
   escena.add(rim);
 
-  const v = 0.108;
-  const geom = new THREE.BoxGeometry(v * 0.94, v * 0.94, v * 0.94);
+  const v = 0.056;
+  // Factor 1.002: cubos contiguos sin grietas visibles entre capas
+  const geom = new THREE.BoxGeometry(v * 1.002, v * 1.002, v * 1.002);
   const { grupo, porRegion, interactivos } = construirManiquiVoxel(v, geom);
   escena.add(grupo);
 

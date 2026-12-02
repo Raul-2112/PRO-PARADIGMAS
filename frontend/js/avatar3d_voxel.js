@@ -1,14 +1,13 @@
 // ============================================================================
-// Avatar 3D Voxel de la Dra. Lia (V2 - Voxels mas grandes y legibles)
-// Design System "Superr" - Three.js r160 (../vendor/three.module.js)
+// Avatar 3D Micro-Voxel Contiguo de la Dra. Lia - Design System "Superr"
+// Motor: Three.js r160 (../vendor/three.module.js) - 100% procedural y offline.
 //
-// Mejoras V2:
-//   - Tamano de voxel incrementado de 0.042 a 0.082 (~2x por arista) con
-//     separacion sutil (0.955) para que cada cubo se distinga claramente.
-//   - Proporciones re-esculpidas para la nueva grilla (cabeza ~13x14x13,
-//     torso ~20x16x11), conservando AO horneado, InstancedMesh, 6 bocas
-//     preconstruidas sin GC, gafas separadas de parpados, brazo oculto en
-//     reposo (-1.95), pausa por visibilitychange y liberacion WebGL completa.
+// Arquitectura tecnica:
+//   - Micro-voxels contiguos (v = 0.042, BoxGeometry 1.002x sin grietas) con
+//     InstancedMesh y Ambient Occlusion suave horneado por voxel.
+//   - Boca multi-frame preconstruida sin GC, gafas separadas de parpados,
+//     brazo oculto en reposo (-1.95), pausa por visibilitychange y
+//     liberacion WebGL completa.
 //
 // Contrato publico compatible con app.js:
 //   window.Avatar3DVoxel.montar(contenedor) -> { tipo, setEstado, boca, destruir }
@@ -25,12 +24,12 @@ const PAL = {
   labioInt:    0x4a1a1d,
   diente:      0xfbfbfc,
   pelo:        0x2b1a07,
-  peloBrillo:  0x5a381b,
+  peloBrillo:  0x543418,
   iris:        0x5a351d,
   pupila:      0x171717,
   esclera:     0xfbfbfc,
   bata:        0xfbfbfc,
-  bataSombra:  0xe0e3e9,
+  bataSombra:  0xe2e5eb,
   scrub:       0xce500a,
   scrubOsc:    0xa63e06,
   acento:      0xff6f1e,
@@ -44,20 +43,20 @@ const PAL = {
 };
 
 const ESTADOS = {
-  saludo:     { cejaY:  0.032, cejaRot:  0.12, boca: 'sonrisa',  parpado: 0.0,  inclina:  0.06, giroY:  0.04, miraY:  0.0,  saluda: true,  asiente: false, escucha: false, piensa: false, alerta: false, halo: 0xecedf0, anillo: 0xff6f1e },
-  escuchando: { cejaY:  0.026, cejaRot:  0.06, boca: 'neutra',   parpado: 0.0,  inclina:  0.14, giroY: -0.05, miraY:  0.02, saluda: false, asiente: false, escucha: true,  piensa: false, alerta: false, halo: 0xecedf0, anillo: 0x22c55e },
-  pensando:   { cejaY:  0.036, cejaRot:  0.14, boca: 'neutra',   parpado: 0.15, inclina: -0.09, giroY:  0.11, miraY:  0.18, saluda: false, asiente: false, escucha: false, piensa: true,  alerta: false, halo: 0xe4e8ef, anillo: 0x3b82f6 },
+  saludo:     { cejaY:  0.030, cejaRot:  0.12, boca: 'sonrisa',  parpado: 0.0,  inclina:  0.06, giroY:  0.04, miraY:  0.0,  saluda: true,  asiente: false, escucha: false, piensa: false, alerta: false, halo: 0xecedf0, anillo: 0xff6f1e },
+  escuchando: { cejaY:  0.025, cejaRot:  0.06, boca: 'neutra',   parpado: 0.0,  inclina:  0.14, giroY: -0.05, miraY:  0.02, saluda: false, asiente: false, escucha: true,  piensa: false, alerta: false, halo: 0xecedf0, anillo: 0x22c55e },
+  pensando:   { cejaY:  0.035, cejaRot:  0.14, boca: 'neutra',   parpado: 0.15, inclina: -0.09, giroY:  0.11, miraY:  0.18, saluda: false, asiente: false, escucha: false, piensa: true,  alerta: false, halo: 0xe4e8ef, anillo: 0x3b82f6 },
   hablando:   { cejaY:  0.012, cejaRot:  0.05, boca: 'sonrisa',  parpado: 0.0,  inclina:  0.0,  giroY:  0.0,  miraY:  0.0,  saluda: false, asiente: false, escucha: false, piensa: false, alerta: false, halo: 0xecedf0, anillo: 0x171717 },
   preocupada: { cejaY:  0.010, cejaRot: -0.26, boca: 'preocupa', parpado: 0.25, inclina:  0.08, giroY:  0.0,  miraY: -0.06, saluda: false, asiente: false, escucha: false, piensa: false, alerta: false, halo: 0xf4ece2, anillo: 0xce500a },
-  emergencia: { cejaY: -0.016, cejaRot: -0.36, boca: 'seria',    parpado: 0.0,  inclina:  0.0,  giroY:  0.0,  miraY:  0.0,  saluda: false, asiente: false, escucha: false, piensa: false, alerta: true,  halo: 0xf6dcdc, anillo: 0xb42318 },
-  despedida:  { cejaY:  0.030, cejaRot:  0.10, boca: 'sonrisa',  parpado: 0.22, inclina:  0.05, giroY:  0.0,  miraY:  0.0,  saluda: true,  asiente: true,  escucha: false, piensa: false, alerta: false, halo: 0xecedf0, anillo: 0xff6f1e },
+  emergencia: { cejaY: -0.014, cejaRot: -0.36, boca: 'seria',    parpado: 0.0,  inclina:  0.0,  giroY:  0.0,  miraY:  0.0,  saluda: false, asiente: false, escucha: false, piensa: false, alerta: true,  halo: 0xf6dcdc, anillo: 0xb42318 },
+  despedida:  { cejaY:  0.028, cejaRot:  0.10, boca: 'sonrisa',  parpado: 0.22, inclina:  0.05, giroY:  0.0,  miraY:  0.0,  saluda: true,  asiente: true,  escucha: false, piensa: false, alerta: false, halo: 0xecedf0, anillo: 0xff6f1e },
 };
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
 class VoxelGrid {
-  constructor(voxelSize = 0.082) {
+  constructor(voxelSize = 0.042) {
     this.v = voxelSize;
     this.map = new Map();
   }
@@ -111,7 +110,8 @@ class VoxelGrid {
       for (const [dx, dy, dz] of muestras) {
         if (this.has(x + dx, y + dy, z + dz)) occ++;
       }
-      const ao = clamp((1.04 - occ * 0.020) * cell.aoBoost, 0.76, 1.06);
+      // AO suave para superficies continuas sin contraste de cuadricula brusco
+      const ao = clamp((1.015 - occ * 0.011) * cell.aoBoost, 0.86, 1.03);
       visibles.push({ x, y, z, color: cell.color, ao });
     }
 
@@ -141,39 +141,44 @@ class VoxelGrid {
   }
 }
 
-// ------------------------------------------------------------------ Torso chunky voxel
+// ------------------------------------------------------------------ Torso micro-voxel contiguo
 function construirTorso(v, mat, geom) {
   const g = new VoxelGrid(v);
 
   // Cuello
-  for (let y = -10; y <= -7; y++) {
-    for (let x = -2; x <= 2; x++) {
-      for (let z = -2; z <= 2; z++) {
-        if (x * x + z * z <= 4.6) {
-          g.set(x, y, z, y === -7 ? PAL.pielSombra : PAL.piel);
+  for (let y = -19; y <= -12; y++) {
+    const r = y < -16 ? 4.4 : 3.9;
+    for (let x = -5; x <= 5; x++) {
+      for (let z = -4; z <= 4; z++) {
+        if (x * x + z * z <= r * r) {
+          g.set(x, y, z, y <= -13 && y >= -15 ? PAL.pielSombra : PAL.piel);
         }
       }
     }
   }
 
-  // Hombros, scrub Burnt Sienna y bata Cream Paper
-  for (let y = -22; y <= -10; y++) {
-    const t = clamp((-10 - y) / 5.5, 0, 1);
-    const rx = 2.8 + 6.6 * Math.sin(t * Math.PI * 0.5);
-    const rz = 2.3 + 2.9 * Math.sin(t * Math.PI * 0.5);
+  // Hombros, scrub Burnt Sienna y bata abierta en V
+  for (let y = -40; y <= -18; y++) {
+    const t = clamp((-18 - y) / 10, 0, 1);
+    const rx = 5.2 + 12.6 * Math.sin(t * Math.PI * 0.5) + (y < -28 ? 0.8 : 0);
+    const rz = 4.2 + 5.6 * Math.sin(t * Math.PI * 0.5);
     for (let x = Math.floor(-rx); x <= Math.ceil(rx); x++) {
       for (let z = Math.floor(-rz); z <= Math.ceil(rz); z++) {
         const d = (x * x) / (rx * rx) + (z * z) / (rz * rz);
         if (d > 1.0) continue;
 
-        const apertura = Math.max(0.8, 2.5 - ((-10 - y) * 0.16));
+        const aperturaBata = Math.max(1.5, 4.6 - ((-18 - y) * 0.16));
         const esFrente = z > 0;
         let col = PAL.bata;
 
-        if (esFrente && Math.abs(x) <= apertura) {
-          if (y >= -11 && Math.abs(x) <= 1.2) col = PAL.piel;
-          else col = (x === 0 && y < -13) ? PAL.scrubOsc : PAL.scrub;
-        } else if (esFrente && Math.abs(Math.abs(x) - apertura) <= 0.9 && y <= -10 && y >= -17) {
+        if (esFrente && Math.abs(x) <= aperturaBata) {
+          const profundidadEscote = 2.6 - Math.abs(x) * 0.9;
+          if (y > -20 - profundidadEscote && Math.abs(x) <= 2.6) {
+            col = PAL.piel;
+          } else {
+            col = (Math.abs(x) < 1 && y < -24) ? PAL.scrubOsc : PAL.scrub;
+          }
+        } else if (esFrente && Math.abs(Math.abs(x) - aperturaBata) <= 1.2 && y <= -19 && y >= -33) {
           col = PAL.bataSombra;
           g.set(x, y, z + 1, PAL.bataSombra);
         }
@@ -183,129 +188,140 @@ function construirTorso(v, mat, geom) {
   }
 
   // Gafete "Name Label Sticker" izquierdo
-  g.box(-6, -16, 5, -3, -14, 5, PAL.tinta);
-  g.box(-5, -14, 6, -4, -14, 6, PAL.acento);
-  g.box(-5, -15, 6, -4, -15, 6, PAL.bata);
+  const gx0 = -11, gx1 = -5, gy0 = -30, gy1 = -26;
+  for (let x = gx0; x <= gx1; x++) {
+    for (let y = gy0; y <= gy1; y++) {
+      const zFrente = 9;
+      const esBorde = x === gx0 || x === gx1 || y === gy0 || y === gy1;
+      const c = esBorde ? PAL.tinta : (y === gy1 - 1 ? PAL.acento : PAL.bata);
+      g.set(x, y, zFrente, c);
+    }
+  }
 
-  // Bolsillo derecho con boligrafo Marker Orange y botones de bata
-  g.box(3, -18, 5, 6, -16, 5, PAL.bataSombra);
-  g.box(4, -16, 6, 4, -14, 6, PAL.acento);
-  g.set(4, -14, 6, PAL.tinta);
-  g.set(2, -18, 6, PAL.metal);
-  g.set(2, -21, 6, PAL.metal);
+  // Bolsillo derecho con boligrafo Marker Orange y botones
+  g.box(6, -34, 9, 11, -30, 9, PAL.bataSombra);
+  g.box(8, -31, 10, 8, -27, 10, PAL.acento);
+  g.set(8, -27, 11, PAL.tinta);
+  g.set(3, -34, 10, PAL.metal);
+  g.set(3, -38, 10, PAL.metal);
 
   // Estetoscopio Charcoal + campana metalica + aro naranja
-  const esteto = [
-    [-2, -10, 2], [-3, -11, 3], [-3, -13, 4], [-3, -15, 5], [-2, -17, 5],
-    [2, -10, 2], [3, -11, 3], [3, -13, 4], [3, -15, 5],
-    [-2, -10, -2], [-1, -10, -2], [0, -10, -2], [1, -10, -2], [2, -10, -2],
+  const puntosEsteto = [
+    [-4, -19, 3], [-5, -20, 5], [-6, -22, 7], [-6, -24, 8], [-5, -27, 9], [-4, -30, 10], [-3, -33, 10],
+    [4, -19, 3], [5, -20, 5], [6, -22, 7], [6, -24, 8], [6, -27, 9], [5, -30, 10],
+    [-3, -18, -3], [-1, -18, -4], [0, -18, -4], [1, -18, -4], [3, -18, -3],
   ];
-  for (const [x, y, z] of esteto) g.set(x, y, z, PAL.tinta);
-  g.box(-2, -18, 5, -1, -17, 5, PAL.metal);
-  g.set(-2, -18, 6, PAL.acento);
-  g.set(3, -16, 5, PAL.metal);
+  for (const [x, y, z] of puntosEsteto) g.set(x, y, z, PAL.tinta);
+  g.box(-4, -35, 10, -2, -33, 11, PAL.metal);
+  g.set(-3, -34, 12, PAL.acento);
+  g.set(5, -31, 10, PAL.metal);
 
   return g.toInstancedMesh(mat, geom);
 }
 
-// ------------------------------------------------------------------ Cabeza chunky voxel
+// ------------------------------------------------------------------ Cabeza micro-voxel contigua
 function construirCabeza(v, mat, geom) {
   const g = new VoxelGrid(v);
 
-  for (let y = -6; y <= 7; y++) {
-    const t = y / 6.5;
-    let rx = 5.6;
-    let rz = 5.6;
+  for (let y = -12; y <= 13; y++) {
+    const t = y / 12.5;
+    let rx = 10.6;
+    let rz = 10.8;
     if (t < 0) {
-      rx *= 1 - 0.22 * Math.abs(t * t * t) - 0.05 * t * t;
+      rx *= 1 - 0.22 * Math.abs(t * t * t) - 0.06 * t * t;
       rz *= 1 - 0.10 * t * t;
     }
-    for (let x = -6; x <= 6; x++) {
-      for (let z = -6; z <= 6; z++) {
-        const zAdj = z < 0 ? z / 0.94 : z;
-        const d = (x * x) / (rx * rx) + (y * y) / (6.7 * 6.7) + (zAdj * zAdj) / (rz * rz);
+    for (let x = -12; x <= 12; x++) {
+      for (let z = -12; z <= 12; z++) {
+        const zAdj = z < 0 ? z / 0.93 : z;
+        const d = (x * x) / (rx * rx) + (y * y) / (12.8 * 12.8) + (zAdj * zAdj) / (rz * rz);
         if (d <= 1.0) {
-          const esRubor = z >= 4 && y >= -2 && y <= -1 && Math.abs(Math.abs(x) - 3.5) <= 0.8;
+          const esRubor = z > 7 && y >= -5 && y <= -2 && Math.abs(Math.abs(x) - 6.5) <= 1.5;
           g.set(x, y, z, esRubor ? PAL.rubor : PAL.piel);
         }
       }
     }
   }
 
-  // Nariz
-  g.set(0, -1, 6, PAL.pielLuz);
+  g.box(-1, -3, 11, 1, -2, 11, PAL.pielLuz);
+  g.set(0, -1, 11, PAL.piel);
 
-  // Orejas + aretes dorados
   for (const lado of [-1, 1]) {
-    g.box(6 * lado, -1, -1, 6 * lado, 1, 0, PAL.piel);
-    g.set(6 * lado, -2, 0, PAL.oro);
+    g.box(11 * lado, -2, -1, 11 * lado, 1, 1, PAL.piel);
+    g.set(12 * lado, -1, 0, PAL.pielSombra);
+    g.set(11 * lado, -3, 0, PAL.oro);
   }
 
-  // Gafas Cocoa Ink separadas a z = 7 para evitar solapamiento con parpados
+  // Gafas en Cocoa Ink separadas a z=13 con bisagra plateada
   for (const lado of [-1, 1]) {
-    const cx = 3 * lado;
-    for (let dx = -2; dx <= 2; dx++) {
-      g.set(cx + dx, 2, 7, PAL.montura);
-      g.set(cx + dx, -1, 7, PAL.montura);
+    const cx = 5 * lado;
+    for (let dx = -3; dx <= 3; dx++) {
+      g.set(cx + dx, 4, 13, PAL.montura);
+      g.set(cx + dx, -1, 13, PAL.montura);
     }
-    g.set(cx - 2, 0, 7, PAL.montura);
-    g.set(cx - 2, 1, 7, PAL.montura);
-    g.set(cx + 2, 0, 7, PAL.montura);
-    g.set(cx + 2, 1, 7, PAL.montura);
-    for (let z = 0; z <= 5; z++) g.set(5 * lado, 1, z, PAL.montura);
-    g.set(5 * lado, 1, 6, PAL.metal);
+    for (let dy = 0; dy <= 3; dy++) {
+      g.set(cx - 3, dy, 13, PAL.montura);
+      g.set(cx + 3, dy, 13, PAL.montura);
+    }
+    g.set(9 * lado, 2, 13, PAL.metal);
+    for (let z = 0; z <= 12; z++) {
+      g.set(9 * lado, 2, z, PAL.montura);
+    }
   }
-  g.set(0, 1, 7, PAL.montura);
+  g.box(-1, 2, 13, 1, 2, 13, PAL.montura);
 
-  // Cabello en capas (Cocoa Ink)
-  g.ellipsoid(0, 1.8, -0.8, 6.2, 6.3, 6.2, PAL.pelo, (x, y, z) => {
-    if (z > 1 && y < 4.0) return null;
-    if (z > 3 && y < 5.0 && Math.abs(x) < 4) return null;
-    return ((x + y + z) % 5 === 0 && y > 2) ? PAL.peloBrillo : PAL.pelo;
+  // Cabello en capas
+  g.ellipsoid(0, 3.5, -1.5, 11.8, 12.0, 11.6, PAL.pelo, (x, y, z) => {
+    if (z > 2 && y < 7.5) return null;
+    if (z > 6 && y < 9.5 && Math.abs(x) < 6) return null;
+    return ((x + y + z) % 7 === 0 && y > 4) ? PAL.peloBrillo : PAL.pelo;
   });
 
-  // Flequillo asimetrico
-  g.ellipsoid(1.5, 4.9, 3.8, 4.4, 1.8, 2.3, PAL.pelo);
-  g.ellipsoid(-3.2, 4.3, 3.5, 2.8, 1.8, 2.2, PAL.pelo);
+  g.ellipsoid(2.5, 9.5, 7.5, 8.2, 3.2, 4.2, PAL.pelo);
+  g.ellipsoid(-6.2, 8.2, 6.8, 5.2, 3.4, 4.2, PAL.pelo);
 
-  // Mechones laterales
   for (const lado of [-1, 1]) {
-    g.box(6 * lado, -5, 0, 6 * lado, 2, 2, PAL.pelo);
-    g.box(6 * lado, -6, 1, 6 * lado, -5, 2, PAL.pelo);
+    g.ellipsoid(10.8 * lado, -2.5, 1.5, 2.2, 8.5, 3.2, PAL.pelo);
+    g.ellipsoid(11.2 * lado, -10.5, 2.0, 2.3, 2.6, 2.8, PAL.pelo);
   }
 
-  // Melena posterior
-  g.ellipsoid(0, -2.5, -4.0, 5.8, 4.8, 2.5, PAL.pelo);
+  g.ellipsoid(0, -5.0, -7.2, 11.4, 9.5, 4.6, PAL.pelo);
 
-  // Mono alto + scrunchie Marker Orange
-  g.ellipsoid(0, 7.6, -3.5, 2.8, 2.5, 2.5, PAL.pelo);
-  g.box(-2, 6, -5, 2, 6, -2, PAL.acento);
+  // Mono alto con scrunchie Marker Orange
+  g.ellipsoid(0, 14.5, -6.5, 5.2, 4.8, 4.8, PAL.pelo);
+  for (let a = 0; a < 24; a++) {
+    const ang = (a / 24) * Math.PI * 2;
+    const lx = Math.round(Math.cos(ang) * 3.6);
+    const lz = Math.round(-5.5 + Math.sin(ang) * 3.4);
+    g.set(lx, 11, lz, PAL.acento);
+    g.set(lx, 12, lz, PAL.acento);
+  }
 
   return g.toInstancedMesh(mat, geom);
 }
 
 function construirOjoVoxel(lado, v, mat, geom) {
   const ojo = new THREE.Group();
-  ojo.position.set(2.8 * lado * v, 0.5 * v, 5.45 * v);
+  ojo.position.set(5 * lado * v, 1.5 * v, 10.6 * v);
 
-  const gEsc = new VoxelGrid(v * 0.65);
-  gEsc.box(-1, -1, 0, 1, 1, 0, PAL.esclera);
+  const gEsc = new VoxelGrid(v * 0.72);
+  gEsc.box(-2, -1, 0, 2, 1, 0, PAL.esclera);
   ojo.add(gEsc.toInstancedMesh(mat, geom));
 
   const mirada = new THREE.Group();
-  const gIr = new VoxelGrid(v * 0.65);
+  const gIr = new VoxelGrid(v * 0.72);
+  gIr.box(-1, -1, 1, 1, 1, 1, PAL.iris);
   gIr.set(0, 0, 1, PAL.pupila);
-  gIr.set(0, -1, 1, PAL.iris);
-  gIr.set(1, 1, 1, PAL.esclera, 1.15);
+  gIr.set(1, 1, 1, PAL.esclera, 1.12);
   mirada.add(gIr.toInstancedMesh(mat, geom));
   ojo.add(mirada);
 
   const parpado = new THREE.Group();
-  const gParp = new VoxelGrid(v * 0.65);
-  gParp.box(-1, 1, 1, 1, 1, 1, PAL.pielSombra);
-  gParp.box(-1, 0, 1, 1, 0, 1, PAL.tinta);
+  const gParp = new VoxelGrid(v * 0.72);
+  gParp.box(-2, 1, 2, 2, 2, 2, PAL.pielSombra);
+  gParp.box(-2, 0, 2, 2, 0, 2, PAL.tinta);
   parpado.add(gParp.toInstancedMesh(mat, geom));
-  parpado.position.y = 1.2 * v;
+  parpado.position.y = 1.6 * v;
   ojo.add(parpado);
 
   return { ojo, mirada, parpado };
@@ -313,21 +329,23 @@ function construirOjoVoxel(lado, v, mat, geom) {
 
 function construirCejaVoxel(lado, v, mat, geom) {
   const pivote = new THREE.Group();
-  pivote.position.set(2.8 * lado * v, 2.9 * v, 5.95 * v);
-  const g = new VoxelGrid(v * 0.65);
-  g.set(-1 * lado, 0, 0, PAL.pelo);
-  g.set(0, 0, 0, PAL.pelo);
-  g.set(1 * lado, 0, 0, PAL.pelo);
+  pivote.position.set(5 * lado * v, 5.2 * v, 11.4 * v);
+  const g = new VoxelGrid(v * 0.78);
+  g.set(-2 * lado, 0, 0, PAL.pelo);
+  g.set(-1 * lado, 1, 0, PAL.pelo);
+  g.set(0, 1, 0, PAL.pelo);
+  g.set(1 * lado, 1, 0, PAL.pelo);
+  g.set(2 * lado, 0, 0, PAL.pelo);
   pivote.add(g.toInstancedMesh(mat, geom));
   return pivote;
 }
 
 function construirBocasVoxel(v, mat, geom) {
   const grupo = new THREE.Group();
-  grupo.position.set(0, -3.2 * v, 5.65 * v);
+  grupo.position.set(0, -6.2 * v, 10.7 * v);
 
   const construir = (coords) => {
-    const g = new VoxelGrid(v * 0.56);
+    const g = new VoxelGrid(v * 0.68);
     for (const [x, y, z, col] of coords) g.set(x, y, z, col);
     const m = g.toInstancedMesh(mat, geom);
     m.visible = false;
@@ -337,28 +355,31 @@ function construirBocasVoxel(v, mat, geom) {
 
   const frames = {
     sonrisa: construir([
-      [-2, 1, 0, PAL.labio], [-1, 0, 0, PAL.labio], [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, 1, 0, PAL.labio],
+      [-3, 1, 0, PAL.labio], [-2, 0, 0, PAL.labio], [-1, 0, 0, PAL.labio],
+      [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, 0, 0, PAL.labio], [3, 1, 0, PAL.labio],
       [-1, 1, 0, PAL.diente], [0, 1, 0, PAL.diente], [1, 1, 0, PAL.diente],
     ]),
     neutra: construir([
       [-2, 0, 0, PAL.labio], [-1, 0, 0, PAL.labio], [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, 0, 0, PAL.labio],
     ]),
     preocupa: construir([
-      [-2, -1, 0, PAL.labio], [-1, 0, 0, PAL.labio], [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, -1, 0, PAL.labio],
+      [-3, -1, 0, PAL.labio], [-2, 0, 0, PAL.labio], [-1, 0, 0, PAL.labio],
+      [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, 0, 0, PAL.labio], [3, -1, 0, PAL.labio],
     ]),
     seria: construir([
       [-2, 0, 0, PAL.labio], [-1, 0, 0, PAL.labio], [0, 0, 0, PAL.labio], [1, 0, 0, PAL.labio], [2, 0, 0, PAL.labio],
+      [-2, -1, 0, PAL.pielSombra], [2, -1, 0, PAL.pielSombra],
     ]),
     habla1: construir([
-      [-1, 1, 0, PAL.labio], [0, 1, 0, PAL.labio], [1, 1, 0, PAL.labio],
+      [-2, 1, 0, PAL.labio], [-1, 1, 0, PAL.labio], [0, 1, 0, PAL.labio], [1, 1, 0, PAL.labio], [2, 1, 0, PAL.labio],
       [-1, 0, 0, PAL.labioInt], [0, 0, 0, PAL.labioInt], [1, 0, 0, PAL.labioInt],
-      [-1, -1, 0, PAL.labio], [0, -1, 0, PAL.labio], [1, -1, 0, PAL.labio],
+      [-2, -1, 0, PAL.labio], [-1, -1, 0, PAL.labio], [0, -1, 0, PAL.labio], [1, -1, 0, PAL.labio], [2, -1, 0, PAL.labio],
     ]),
     habla2: construir([
       [-2, 1, 0, PAL.labio], [-1, 1, 0, PAL.diente], [0, 1, 0, PAL.diente], [1, 1, 0, PAL.diente], [2, 1, 0, PAL.labio],
-      [-1, 0, 0, PAL.labioInt], [0, 0, 0, PAL.labioInt], [1, 0, 0, PAL.labioInt],
+      [-2, 0, 0, PAL.labio], [-1, 0, 0, PAL.labioInt], [0, 0, 0, PAL.labioInt], [1, 0, 0, PAL.labioInt], [2, 0, 0, PAL.labio],
       [-1, -1, 0, PAL.labioInt], [0, -1, 0, PAL.labioInt], [1, -1, 0, PAL.labioInt],
-      [-1, -2, 0, PAL.labio], [0, -2, 0, PAL.labio], [1, -2, 0, PAL.labio],
+      [-2, -2, 0, PAL.labio], [-1, -2, 0, PAL.labio], [0, -2, 0, PAL.labio], [1, -2, 0, PAL.labio], [2, -2, 0, PAL.labio],
     ]),
   };
 
@@ -375,19 +396,21 @@ function construirBocasVoxel(v, mat, geom) {
 
 function construirBrazoVoxel(v, mat, geom) {
   const brazo = new THREE.Group();
-  brazo.position.set(10.5 * v, -25.5 * v, 3.2 * v);
+  brazo.position.set(22 * v, -52 * v, 6 * v);
 
   const gManga = new VoxelGrid(v);
-  gManga.box(-1, 0, -1, 1, 7, 1, PAL.bata);
-  gManga.box(-1, 8, -1, 1, 8, 1, PAL.bataSombra);
+  gManga.box(-2, 0, -2, 2, 14, 2, PAL.bata);
+  gManga.box(-2, 15, -2, 2, 16, 2, PAL.bataSombra);
   brazo.add(gManga.toInstancedMesh(mat, geom));
 
   const mano = new THREE.Group();
-  mano.position.set(0, 9.5 * v, 0);
+  mano.position.set(0, 18 * v, 0);
   const gMano = new VoxelGrid(v);
-  gMano.box(-1, 0, 0, 1, 2, 1, PAL.piel);
-  gMano.set(-2, 1, 0, PAL.piel);
-  gMano.box(-1, 3, 0, 1, 3, 0, PAL.piel);
+  gMano.box(-2, 0, -1, 2, 3, 1, PAL.piel);
+  for (const fx of [-2, -1, 0, 1, 2]) {
+    if (fx === -2) gMano.box(-3, 1, 0, -3, 3, 0, PAL.piel);
+    gMano.box(fx, 4, 0, fx, fx === 0 || fx === 1 ? 6 : 5, 0, PAL.piel);
+  }
   mano.add(gMano.toInstancedMesh(mat, geom));
   brazo.add(mano);
   brazo.rotation.z = -1.95;
@@ -398,11 +421,13 @@ function construirIndicadoresVoxel(v, mat, geom) {
   const cont = new THREE.Group();
 
   const ondas = new THREE.Group();
-  ondas.position.set(9.2 * v, 0.5 * v, 1.5 * v);
+  ondas.position.set(17 * v, 1 * v, 2 * v);
   const arcos = [];
   for (let i = 0; i < 3; i++) {
-    const g = new VoxelGrid(v * 0.72);
-    for (let y = -i; y <= i; y++) g.set(i * 2, y, 0, PAL.sprout);
+    const g = new VoxelGrid(v * 0.8);
+    const x = i * 3;
+    const h = i + 1;
+    for (let y = -h; y <= h; y++) g.set(x, y, 0, PAL.sprout);
     const m = g.toInstancedMesh(mat, geom);
     ondas.add(m);
     arcos.push(m);
@@ -411,11 +436,11 @@ function construirIndicadoresVoxel(v, mat, geom) {
   cont.add(ondas);
 
   const pensamiento = new THREE.Group();
-  pensamiento.position.set(8.2 * v, 5.2 * v, 1.5 * v);
+  pensamiento.position.set(15 * v, 10 * v, 3 * v);
   const burbujas = [];
-  [[0, 0, 0, PAL.bata], [2, 2, 0, PAL.bata], [4, 4, 1, PAL.acento]].forEach(([bx, by, r, c]) => {
-    const g = new VoxelGrid(v * 0.78);
-    g.box(-r, -r, 0, r, r, 1, c);
+  [[0, 0, 1, PAL.bata], [3, 3, 1, PAL.bata], [6, 7, 2, PAL.acento]].forEach(([bx, by, r, c]) => {
+    const g = new VoxelGrid(v * 0.85);
+    g.box(-r, -r, -1, r, r, 1, c);
     const m = g.toInstancedMesh(mat, geom);
     m.position.set(bx * v, by * v, 0);
     pensamiento.add(m);
@@ -465,28 +490,31 @@ function montar(contenedor) {
   rim.position.set(0, 2.5, -4.0);
   escena.add(rim);
 
+  // Medallon fondo + anillo separados sin z-fighting (renderOrder negativo)
   const haloFondo = new THREE.Mesh(
-    new THREE.CircleGeometry(1.54, 64),
-    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.halo }),
+    new THREE.CircleGeometry(1.48, 96),
+    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.halo, depthWrite: false, depthTest: false }),
   );
-  haloFondo.position.set(0, -0.48, -1.35);
+  haloFondo.position.set(0, -0.48, -1.40);
+  haloFondo.renderOrder = -2;
   escena.add(haloFondo);
 
   const anilloBorde = new THREE.Mesh(
-    new THREE.RingGeometry(1.535, 1.57, 72),
-    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.anillo, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(1.475, 1.515, 96),
+    new THREE.MeshBasicMaterial({ color: ESTADOS.saludo.anillo, side: THREE.DoubleSide, depthWrite: false, depthTest: false }),
   );
-  anilloBorde.position.set(0, -0.48, -1.33);
+  anilloBorde.position.set(0, -0.48, -1.38);
+  anilloBorde.renderOrder = -1;
   escena.add(anilloBorde);
 
-  const v = 0.082;
+  const v = 0.042;
   const matVoxel = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.76,
+    roughness: 0.72,
     metalness: 0.02,
   });
-  // Separacion sutil (0.955) para que cada cubo voxel sea claramente legible
-  const geomVoxel = new THREE.BoxGeometry(v * 0.955, v * 0.955, v * 0.955);
+  // Factor 1.002: cubos perfectamente contiguos sin grietas oscuras entre caras
+  const geomVoxel = new THREE.BoxGeometry(v * 1.002, v * 1.002, v * 1.002);
 
   const raiz = new THREE.Group();
   raiz.add(construirTorso(v, matVoxel, geomVoxel));
@@ -562,7 +590,7 @@ function montar(contenedor) {
     const t = reloj.elapsedTime;
     const k = 1 - Math.pow(0.002, dt);
 
-    raiz.position.y = Math.sin(t * 1.5) * 0.015;
+    raiz.position.y = Math.sin(t * 1.5) * 0.014;
     raiz.rotation.y = Math.sin(t * 0.36) * 0.04;
 
     const asentir = objetivo.asiente ? Math.sin(t * 5.2) * 0.09 : 0;
@@ -578,16 +606,16 @@ function montar(contenedor) {
       proximoParpadeo = 2.3 + Math.random() * 3.1;
     }
     parpadeo = Math.max(0, parpadeo - dt);
-    const cierreY = parpadeo > 0 ? 0.0 : lerp(1.2 * v, 0.4 * v, objetivo.parpado);
+    const cierreY = parpadeo > 0 ? 0.0 : lerp(1.6 * v, 0.5 * v, objetivo.parpado);
     for (const o of ojos) {
-      o.mirada.position.x = lerp(o.mirada.position.x, (puntero.activo ? puntero.x * 0.025 : 0), k);
-      o.mirada.position.y = lerp(o.mirada.position.y, (puntero.activo ? puntero.y * 0.018 : objetivo.miraY * 0.04), k);
+      o.mirada.position.x = lerp(o.mirada.position.x, (puntero.activo ? puntero.x * 0.022 : 0), k);
+      o.mirada.position.y = lerp(o.mirada.position.y, (puntero.activo ? puntero.y * 0.015 : objetivo.miraY * 0.04), k);
       o.parpado.position.y = lerp(o.parpado.position.y, cierreY, parpadeo > 0 ? 0.8 : k);
     }
 
     cejas.forEach((c, i) => {
       const lado = i === 0 ? -1 : 1;
-      c.position.y = lerp(c.position.y, 2.9 * v + objetivo.cejaY, k);
+      c.position.y = lerp(c.position.y, 5.2 * v + objetivo.cejaY, k);
       c.rotation.z = lerp(c.rotation.z, -objetivo.cejaRot * lado, k);
     });
 
@@ -614,7 +642,7 @@ function montar(contenedor) {
     indicadores.pensamiento.visible = objetivo.piensa;
     if (objetivo.piensa) {
       indicadores.burbujas.forEach((b, idx) => {
-        b.position.y = (idx === 0 ? 0 : idx === 1 ? 2 : 4) * v + Math.sin(t * 3.5 - idx * 0.8) * 0.025;
+        b.position.y = (idx === 0 ? 0 : idx === 1 ? 3 : 7) * v + Math.sin(t * 3.5 - idx * 0.8) * 0.02;
       });
     }
 
