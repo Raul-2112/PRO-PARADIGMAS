@@ -116,6 +116,8 @@ MEDILOG/
 │   │   └── admin.js             # CRUD de la KB
 │   └── vendor/                  # Three.js y jsPDF copiados localmente
 │
+├── video/                       # video introductorio en Remotion (ver video/README.md)
+│
 └── docs/
     ├── api.md                   # contrato de la API JSON (congelado el 26 nov)
     ├── fuentes.md               # fuentes médicas citadas
