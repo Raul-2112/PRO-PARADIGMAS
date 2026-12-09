@@ -1,0 +1,32 @@
+{
+  "name": "medilog-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Video introductorio de MediLog hecho con Remotion",
+  "type": "module",
+  "scripts": {
+    "datos": "swipl scripts/exportar.pl",
+    "audio": "node scripts/sintetizar-audio.mjs",
+    "studio": "remotion studio",
+    "render": "remotion render MediLogIntro out/medilog-intro.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/geist-sans": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/three": "^4.0.549",
+    "@remotion/transitions": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3"
+  }
+}

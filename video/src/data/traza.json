@@ -1,0 +1,574 @@
+{
+  "alarma": {
+    "id":"meningitis_sospecha",
+    "mensaje":"Fiebre con rigidez de nuca puede ser una meningitis. Llama al 123 o ve a urgencias ahora.",
+    "sintomas": ["fiebre", "dolor_cabeza", "rigidez_nuca" ],
+    "triage":"emergencia"
+  },
+  "final": {"preguntas":4, "tipo":"resultado", "triage":"cita_prioritaria"},
+  "frase":"Me duele la cabeza y tengo fiebre desde hace tres días",
+  "hechos": ["dolor_cabeza", "fiebre" ],
+  "paciente": {"duracion":3, "edad":30, "sexo":"f", "temporada":"seca", "viajes": ["zona_endemica" ]},
+  "pasos": [
+    {
+      "etiqueta":null,
+      "pregunta":null,
+      "sintoma":"inicio",
+      "todas": [
+	{"cf":0.838, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"},
+	{"cf":0.483, "gravedad":"leve", "id":"zika", "nombre":"Zika"},
+	{"cf":0.53, "gravedad":"alta", "id":"malaria", "nombre":"Malaria (paludismo)"},
+	{"cf":0.5, "gravedad":"alta", "id":"leptospirosis", "nombre":"Leptospirosis"},
+	{"cf":0.412, "gravedad":"critica", "id":"fiebre_amarilla", "nombre":"Fiebre amarilla"},
+	{"cf":0.288, "gravedad":"leve", "id":"varicela", "nombre":"Varicela"},
+	{"cf":0.314, "gravedad":"alta", "id":"sarampion", "nombre":"Sarampión"},
+	{"cf":0.216, "gravedad":"moderada", "id":"rubeola", "nombre":"Rubéola"},
+	{"cf":0.339, "gravedad":"leve", "id":"parotiditis", "nombre":"Parotiditis (paperas)"},
+	{
+	  "cf":0.348,
+	  "gravedad":"leve",
+	  "id":"mononucleosis",
+	  "nombre":"Mononucleosis infecciosa"
+	},
+	{"cf":0.193, "gravedad":"moderada", "id":"hepatitis_a", "nombre":"Hepatitis A"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.145, "gravedad":"leve", "id":"resfriado", "nombre":"Resfriado común"},
+	{"cf":0.382, "gravedad":"moderada", "id":"covid19", "nombre":"COVID-19"},
+	{"cf":0.316, "gravedad":"leve", "id":"sinusitis", "nombre":"Sinusitis aguda"},
+	{"cf":0.145, "gravedad":"leve", "id":"bronquitis_aguda", "nombre":"Bronquitis aguda"},
+	{"cf":0.43, "gravedad":"alta", "id":"neumonia", "nombre":"Neumonía"},
+	{"cf":0.265, "gravedad":"alta", "id":"tuberculosis", "nombre":"Tuberculosis pulmonar"},
+	{"cf":0.098, "gravedad":"leve", "id":"laringitis", "nombre":"Laringitis aguda"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"gastroenteritis",
+	  "nombre":"Gastroenteritis aguda"
+	},
+	{"cf":0.24, "gravedad":"critica", "id":"apendicitis", "nombre":"Apendicitis aguda"},
+	{
+	  "cf":0.278,
+	  "gravedad":"alta",
+	  "id":"colecistitis",
+	  "nombre":"Colecistitis (inflamación de la vesícula)"
+	},
+	{"cf":0.118, "gravedad":"critica", "id":"pancreatitis", "nombre":"Pancreatitis aguda"},
+	{
+	  "cf":0.288,
+	  "gravedad":"alta",
+	  "id":"celulitis",
+	  "nombre":"Celulitis (infección de la piel)"
+	},
+	{
+	  "cf":0.098,
+	  "gravedad":"moderada",
+	  "id":"herpes_zoster",
+	  "nombre":"Herpes zóster (culebrilla)"
+	},
+	{
+	  "cf":0.235,
+	  "gravedad":"moderada",
+	  "id":"hipertension",
+	  "nombre":"Hipertensión arterial"
+	},
+	{
+	  "cf":0.314,
+	  "gravedad":"critica",
+	  "id":"crisis_hipertensiva",
+	  "nombre":"Crisis hipertensiva"
+	},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.505, "gravedad":"leve", "id":"cefalea_tensional", "nombre":"Cefalea tensional"},
+	{"cf":0.069, "gravedad":"alta", "id":"epilepsia", "nombre":"Epilepsia"},
+	{"cf":0.677, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"cervicalgia",
+	  "nombre":"Cervicalgia (dolor de cuello)"
+	},
+	{"cf":0.415, "gravedad":"leve", "id":"amigdalitis", "nombre":"Amigdalitis bacteriana"},
+	{"cf":0.19, "gravedad":"leve", "id":"faringitis_viral", "nombre":"Faringitis viral"},
+	{
+	  "cf":0.504,
+	  "gravedad":"alta",
+	  "id":"pielonefritis",
+	  "nombre":"Pielonefritis (infección del riñón)"
+	},
+	{
+	  "cf":0.145,
+	  "gravedad":"leve",
+	  "id":"dismenorrea",
+	  "nombre":"Dismenorrea (cólicos menstruales)"
+	},
+	{"cf":0.37, "gravedad":"leve", "id":"otitis_media", "nombre":"Otitis media aguda"},
+	{
+	  "cf":0.231,
+	  "gravedad":"leve",
+	  "id":"intoxicacion_alimentaria",
+	  "nombre":"Intoxicación alimentaria"
+	},
+	{"cf":0.216, "gravedad":"critica", "id":"golpe_calor", "nombre":"Golpe de calor"}
+      ],
+      "top": [
+	{"cf":0.838, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.677, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"}
+      ],
+      "valor":null
+    },
+    {
+      "etiqueta":"Rigidez de nuca",
+      "pregunta":"¿Te cuesta o duele mucho bajar la barbilla hasta el pecho (cuello rígido)?",
+      "sintoma":"rigidez_nuca",
+      "todas": [
+	{"cf":0.838, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"},
+	{"cf":0.483, "gravedad":"leve", "id":"zika", "nombre":"Zika"},
+	{"cf":0.53, "gravedad":"alta", "id":"malaria", "nombre":"Malaria (paludismo)"},
+	{"cf":0.5, "gravedad":"alta", "id":"leptospirosis", "nombre":"Leptospirosis"},
+	{"cf":0.412, "gravedad":"critica", "id":"fiebre_amarilla", "nombre":"Fiebre amarilla"},
+	{"cf":0.288, "gravedad":"leve", "id":"varicela", "nombre":"Varicela"},
+	{"cf":0.314, "gravedad":"alta", "id":"sarampion", "nombre":"Sarampión"},
+	{"cf":0.216, "gravedad":"moderada", "id":"rubeola", "nombre":"Rubéola"},
+	{"cf":0.339, "gravedad":"leve", "id":"parotiditis", "nombre":"Parotiditis (paperas)"},
+	{
+	  "cf":0.348,
+	  "gravedad":"leve",
+	  "id":"mononucleosis",
+	  "nombre":"Mononucleosis infecciosa"
+	},
+	{"cf":0.193, "gravedad":"moderada", "id":"hepatitis_a", "nombre":"Hepatitis A"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.145, "gravedad":"leve", "id":"resfriado", "nombre":"Resfriado común"},
+	{"cf":0.382, "gravedad":"moderada", "id":"covid19", "nombre":"COVID-19"},
+	{"cf":0.316, "gravedad":"leve", "id":"sinusitis", "nombre":"Sinusitis aguda"},
+	{"cf":0.145, "gravedad":"leve", "id":"bronquitis_aguda", "nombre":"Bronquitis aguda"},
+	{"cf":0.43, "gravedad":"alta", "id":"neumonia", "nombre":"Neumonía"},
+	{"cf":0.265, "gravedad":"alta", "id":"tuberculosis", "nombre":"Tuberculosis pulmonar"},
+	{"cf":0.098, "gravedad":"leve", "id":"laringitis", "nombre":"Laringitis aguda"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"gastroenteritis",
+	  "nombre":"Gastroenteritis aguda"
+	},
+	{"cf":0.24, "gravedad":"critica", "id":"apendicitis", "nombre":"Apendicitis aguda"},
+	{
+	  "cf":0.278,
+	  "gravedad":"alta",
+	  "id":"colecistitis",
+	  "nombre":"Colecistitis (inflamación de la vesícula)"
+	},
+	{"cf":0.118, "gravedad":"critica", "id":"pancreatitis", "nombre":"Pancreatitis aguda"},
+	{
+	  "cf":0.288,
+	  "gravedad":"alta",
+	  "id":"celulitis",
+	  "nombre":"Celulitis (infección de la piel)"
+	},
+	{
+	  "cf":0.098,
+	  "gravedad":"moderada",
+	  "id":"herpes_zoster",
+	  "nombre":"Herpes zóster (culebrilla)"
+	},
+	{
+	  "cf":0.235,
+	  "gravedad":"moderada",
+	  "id":"hipertension",
+	  "nombre":"Hipertensión arterial"
+	},
+	{
+	  "cf":0.314,
+	  "gravedad":"critica",
+	  "id":"crisis_hipertensiva",
+	  "nombre":"Crisis hipertensiva"
+	},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.505, "gravedad":"leve", "id":"cefalea_tensional", "nombre":"Cefalea tensional"},
+	{"cf":0.069, "gravedad":"alta", "id":"epilepsia", "nombre":"Epilepsia"},
+	{"cf":0.077, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"cervicalgia",
+	  "nombre":"Cervicalgia (dolor de cuello)"
+	},
+	{"cf":0.415, "gravedad":"leve", "id":"amigdalitis", "nombre":"Amigdalitis bacteriana"},
+	{"cf":0.19, "gravedad":"leve", "id":"faringitis_viral", "nombre":"Faringitis viral"},
+	{
+	  "cf":0.504,
+	  "gravedad":"alta",
+	  "id":"pielonefritis",
+	  "nombre":"Pielonefritis (infección del riñón)"
+	},
+	{
+	  "cf":0.145,
+	  "gravedad":"leve",
+	  "id":"dismenorrea",
+	  "nombre":"Dismenorrea (cólicos menstruales)"
+	},
+	{"cf":0.37, "gravedad":"leve", "id":"otitis_media", "nombre":"Otitis media aguda"},
+	{
+	  "cf":0.231,
+	  "gravedad":"leve",
+	  "id":"intoxicacion_alimentaria",
+	  "nombre":"Intoxicación alimentaria"
+	},
+	{"cf":0.216, "gravedad":"critica", "id":"golpe_calor", "nombre":"Golpe de calor"}
+      ],
+      "top": [
+	{"cf":0.838, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"}
+      ],
+      "valor":"no"
+    },
+    {
+      "etiqueta":"Dolor detrás de los ojos",
+      "pregunta":"¿Sientes dolor detrás de los ojos?",
+      "sintoma":"dolor_retroocular",
+      "todas": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"},
+	{"cf":0.483, "gravedad":"leve", "id":"zika", "nombre":"Zika"},
+	{"cf":0.53, "gravedad":"alta", "id":"malaria", "nombre":"Malaria (paludismo)"},
+	{"cf":0.5, "gravedad":"alta", "id":"leptospirosis", "nombre":"Leptospirosis"},
+	{"cf":0.412, "gravedad":"critica", "id":"fiebre_amarilla", "nombre":"Fiebre amarilla"},
+	{"cf":0.288, "gravedad":"leve", "id":"varicela", "nombre":"Varicela"},
+	{"cf":0.314, "gravedad":"alta", "id":"sarampion", "nombre":"Sarampión"},
+	{"cf":0.216, "gravedad":"moderada", "id":"rubeola", "nombre":"Rubéola"},
+	{"cf":0.339, "gravedad":"leve", "id":"parotiditis", "nombre":"Parotiditis (paperas)"},
+	{
+	  "cf":0.348,
+	  "gravedad":"leve",
+	  "id":"mononucleosis",
+	  "nombre":"Mononucleosis infecciosa"
+	},
+	{"cf":0.193, "gravedad":"moderada", "id":"hepatitis_a", "nombre":"Hepatitis A"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.145, "gravedad":"leve", "id":"resfriado", "nombre":"Resfriado común"},
+	{"cf":0.382, "gravedad":"moderada", "id":"covid19", "nombre":"COVID-19"},
+	{"cf":0.316, "gravedad":"leve", "id":"sinusitis", "nombre":"Sinusitis aguda"},
+	{"cf":0.145, "gravedad":"leve", "id":"bronquitis_aguda", "nombre":"Bronquitis aguda"},
+	{"cf":0.43, "gravedad":"alta", "id":"neumonia", "nombre":"Neumonía"},
+	{"cf":0.265, "gravedad":"alta", "id":"tuberculosis", "nombre":"Tuberculosis pulmonar"},
+	{"cf":0.098, "gravedad":"leve", "id":"laringitis", "nombre":"Laringitis aguda"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"gastroenteritis",
+	  "nombre":"Gastroenteritis aguda"
+	},
+	{"cf":0.24, "gravedad":"critica", "id":"apendicitis", "nombre":"Apendicitis aguda"},
+	{
+	  "cf":0.278,
+	  "gravedad":"alta",
+	  "id":"colecistitis",
+	  "nombre":"Colecistitis (inflamación de la vesícula)"
+	},
+	{"cf":0.118, "gravedad":"critica", "id":"pancreatitis", "nombre":"Pancreatitis aguda"},
+	{
+	  "cf":0.288,
+	  "gravedad":"alta",
+	  "id":"celulitis",
+	  "nombre":"Celulitis (infección de la piel)"
+	},
+	{
+	  "cf":0.098,
+	  "gravedad":"moderada",
+	  "id":"herpes_zoster",
+	  "nombre":"Herpes zóster (culebrilla)"
+	},
+	{
+	  "cf":0.235,
+	  "gravedad":"moderada",
+	  "id":"hipertension",
+	  "nombre":"Hipertensión arterial"
+	},
+	{
+	  "cf":0.314,
+	  "gravedad":"critica",
+	  "id":"crisis_hipertensiva",
+	  "nombre":"Crisis hipertensiva"
+	},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.505, "gravedad":"leve", "id":"cefalea_tensional", "nombre":"Cefalea tensional"},
+	{"cf":0.069, "gravedad":"alta", "id":"epilepsia", "nombre":"Epilepsia"},
+	{"cf":0.077, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"cervicalgia",
+	  "nombre":"Cervicalgia (dolor de cuello)"
+	},
+	{"cf":0.415, "gravedad":"leve", "id":"amigdalitis", "nombre":"Amigdalitis bacteriana"},
+	{"cf":0.19, "gravedad":"leve", "id":"faringitis_viral", "nombre":"Faringitis viral"},
+	{
+	  "cf":0.504,
+	  "gravedad":"alta",
+	  "id":"pielonefritis",
+	  "nombre":"Pielonefritis (infección del riñón)"
+	},
+	{
+	  "cf":0.145,
+	  "gravedad":"leve",
+	  "id":"dismenorrea",
+	  "nombre":"Dismenorrea (cólicos menstruales)"
+	},
+	{"cf":0.37, "gravedad":"leve", "id":"otitis_media", "nombre":"Otitis media aguda"},
+	{
+	  "cf":0.231,
+	  "gravedad":"leve",
+	  "id":"intoxicacion_alimentaria",
+	  "nombre":"Intoxicación alimentaria"
+	},
+	{"cf":0.216, "gravedad":"critica", "id":"golpe_calor", "nombre":"Golpe de calor"}
+      ],
+      "top": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"}
+      ],
+      "valor":"si"
+    },
+    {
+      "etiqueta":"Sangrado",
+      "pregunta":"¿Has tenido sangrado de encías, nariz o en la orina o heces?",
+      "sintoma":"sangrado",
+      "todas": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"},
+	{"cf":0.483, "gravedad":"leve", "id":"zika", "nombre":"Zika"},
+	{"cf":0.53, "gravedad":"alta", "id":"malaria", "nombre":"Malaria (paludismo)"},
+	{"cf":0.5, "gravedad":"alta", "id":"leptospirosis", "nombre":"Leptospirosis"},
+	{"cf":0.412, "gravedad":"critica", "id":"fiebre_amarilla", "nombre":"Fiebre amarilla"},
+	{"cf":0.288, "gravedad":"leve", "id":"varicela", "nombre":"Varicela"},
+	{"cf":0.314, "gravedad":"alta", "id":"sarampion", "nombre":"Sarampión"},
+	{"cf":0.216, "gravedad":"moderada", "id":"rubeola", "nombre":"Rubéola"},
+	{"cf":0.339, "gravedad":"leve", "id":"parotiditis", "nombre":"Parotiditis (paperas)"},
+	{
+	  "cf":0.348,
+	  "gravedad":"leve",
+	  "id":"mononucleosis",
+	  "nombre":"Mononucleosis infecciosa"
+	},
+	{"cf":0.193, "gravedad":"moderada", "id":"hepatitis_a", "nombre":"Hepatitis A"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.145, "gravedad":"leve", "id":"resfriado", "nombre":"Resfriado común"},
+	{"cf":0.382, "gravedad":"moderada", "id":"covid19", "nombre":"COVID-19"},
+	{"cf":0.316, "gravedad":"leve", "id":"sinusitis", "nombre":"Sinusitis aguda"},
+	{"cf":0.145, "gravedad":"leve", "id":"bronquitis_aguda", "nombre":"Bronquitis aguda"},
+	{"cf":0.43, "gravedad":"alta", "id":"neumonia", "nombre":"Neumonía"},
+	{"cf":0.265, "gravedad":"alta", "id":"tuberculosis", "nombre":"Tuberculosis pulmonar"},
+	{"cf":0.098, "gravedad":"leve", "id":"laringitis", "nombre":"Laringitis aguda"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"gastroenteritis",
+	  "nombre":"Gastroenteritis aguda"
+	},
+	{"cf":0.24, "gravedad":"critica", "id":"apendicitis", "nombre":"Apendicitis aguda"},
+	{
+	  "cf":0.278,
+	  "gravedad":"alta",
+	  "id":"colecistitis",
+	  "nombre":"Colecistitis (inflamación de la vesícula)"
+	},
+	{"cf":0.118, "gravedad":"critica", "id":"pancreatitis", "nombre":"Pancreatitis aguda"},
+	{
+	  "cf":0.288,
+	  "gravedad":"alta",
+	  "id":"celulitis",
+	  "nombre":"Celulitis (infección de la piel)"
+	},
+	{
+	  "cf":0.098,
+	  "gravedad":"moderada",
+	  "id":"herpes_zoster",
+	  "nombre":"Herpes zóster (culebrilla)"
+	},
+	{
+	  "cf":0.235,
+	  "gravedad":"moderada",
+	  "id":"hipertension",
+	  "nombre":"Hipertensión arterial"
+	},
+	{
+	  "cf":0.314,
+	  "gravedad":"critica",
+	  "id":"crisis_hipertensiva",
+	  "nombre":"Crisis hipertensiva"
+	},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.505, "gravedad":"leve", "id":"cefalea_tensional", "nombre":"Cefalea tensional"},
+	{"cf":0.069, "gravedad":"alta", "id":"epilepsia", "nombre":"Epilepsia"},
+	{"cf":0.077, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"cervicalgia",
+	  "nombre":"Cervicalgia (dolor de cuello)"
+	},
+	{"cf":0.415, "gravedad":"leve", "id":"amigdalitis", "nombre":"Amigdalitis bacteriana"},
+	{"cf":0.19, "gravedad":"leve", "id":"faringitis_viral", "nombre":"Faringitis viral"},
+	{
+	  "cf":0.504,
+	  "gravedad":"alta",
+	  "id":"pielonefritis",
+	  "nombre":"Pielonefritis (infección del riñón)"
+	},
+	{
+	  "cf":0.145,
+	  "gravedad":"leve",
+	  "id":"dismenorrea",
+	  "nombre":"Dismenorrea (cólicos menstruales)"
+	},
+	{"cf":0.37, "gravedad":"leve", "id":"otitis_media", "nombre":"Otitis media aguda"},
+	{
+	  "cf":0.231,
+	  "gravedad":"leve",
+	  "id":"intoxicacion_alimentaria",
+	  "nombre":"Intoxicación alimentaria"
+	},
+	{"cf":0.216, "gravedad":"critica", "id":"golpe_calor", "nombre":"Golpe de calor"}
+      ],
+      "top": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"}
+      ],
+      "valor":"no"
+    },
+    {
+      "etiqueta":"Presión muy alta (180/110 o más)",
+      "pregunta":"¿Te midieron la presión en 180/110 o más hoy?",
+      "sintoma":"presion_muy_alta",
+      "todas": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"},
+	{"cf":0.483, "gravedad":"leve", "id":"zika", "nombre":"Zika"},
+	{"cf":0.53, "gravedad":"alta", "id":"malaria", "nombre":"Malaria (paludismo)"},
+	{"cf":0.5, "gravedad":"alta", "id":"leptospirosis", "nombre":"Leptospirosis"},
+	{"cf":0.412, "gravedad":"critica", "id":"fiebre_amarilla", "nombre":"Fiebre amarilla"},
+	{"cf":0.288, "gravedad":"leve", "id":"varicela", "nombre":"Varicela"},
+	{"cf":0.314, "gravedad":"alta", "id":"sarampion", "nombre":"Sarampión"},
+	{"cf":0.216, "gravedad":"moderada", "id":"rubeola", "nombre":"Rubéola"},
+	{"cf":0.339, "gravedad":"leve", "id":"parotiditis", "nombre":"Parotiditis (paperas)"},
+	{
+	  "cf":0.348,
+	  "gravedad":"leve",
+	  "id":"mononucleosis",
+	  "nombre":"Mononucleosis infecciosa"
+	},
+	{"cf":0.193, "gravedad":"moderada", "id":"hepatitis_a", "nombre":"Hepatitis A"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.145, "gravedad":"leve", "id":"resfriado", "nombre":"Resfriado común"},
+	{"cf":0.382, "gravedad":"moderada", "id":"covid19", "nombre":"COVID-19"},
+	{"cf":0.316, "gravedad":"leve", "id":"sinusitis", "nombre":"Sinusitis aguda"},
+	{"cf":0.145, "gravedad":"leve", "id":"bronquitis_aguda", "nombre":"Bronquitis aguda"},
+	{"cf":0.43, "gravedad":"alta", "id":"neumonia", "nombre":"Neumonía"},
+	{"cf":0.265, "gravedad":"alta", "id":"tuberculosis", "nombre":"Tuberculosis pulmonar"},
+	{"cf":0.098, "gravedad":"leve", "id":"laringitis", "nombre":"Laringitis aguda"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"gastroenteritis",
+	  "nombre":"Gastroenteritis aguda"
+	},
+	{"cf":0.24, "gravedad":"critica", "id":"apendicitis", "nombre":"Apendicitis aguda"},
+	{
+	  "cf":0.278,
+	  "gravedad":"alta",
+	  "id":"colecistitis",
+	  "nombre":"Colecistitis (inflamación de la vesícula)"
+	},
+	{"cf":0.118, "gravedad":"critica", "id":"pancreatitis", "nombre":"Pancreatitis aguda"},
+	{
+	  "cf":0.288,
+	  "gravedad":"alta",
+	  "id":"celulitis",
+	  "nombre":"Celulitis (infección de la piel)"
+	},
+	{
+	  "cf":0.098,
+	  "gravedad":"moderada",
+	  "id":"herpes_zoster",
+	  "nombre":"Herpes zóster (culebrilla)"
+	},
+	{
+	  "cf":0.235,
+	  "gravedad":"moderada",
+	  "id":"hipertension",
+	  "nombre":"Hipertensión arterial"
+	},
+	{
+	  "cf":0.0,
+	  "gravedad":"critica",
+	  "id":"crisis_hipertensiva",
+	  "nombre":"Crisis hipertensiva"
+	},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.505, "gravedad":"leve", "id":"cefalea_tensional", "nombre":"Cefalea tensional"},
+	{"cf":0.069, "gravedad":"alta", "id":"epilepsia", "nombre":"Epilepsia"},
+	{"cf":0.077, "gravedad":"critica", "id":"meningitis", "nombre":"Meningitis"},
+	{
+	  "cf":0.235,
+	  "gravedad":"leve",
+	  "id":"cervicalgia",
+	  "nombre":"Cervicalgia (dolor de cuello)"
+	},
+	{"cf":0.415, "gravedad":"leve", "id":"amigdalitis", "nombre":"Amigdalitis bacteriana"},
+	{"cf":0.19, "gravedad":"leve", "id":"faringitis_viral", "nombre":"Faringitis viral"},
+	{
+	  "cf":0.504,
+	  "gravedad":"alta",
+	  "id":"pielonefritis",
+	  "nombre":"Pielonefritis (infección del riñón)"
+	},
+	{
+	  "cf":0.145,
+	  "gravedad":"leve",
+	  "id":"dismenorrea",
+	  "nombre":"Dismenorrea (cólicos menstruales)"
+	},
+	{"cf":0.37, "gravedad":"leve", "id":"otitis_media", "nombre":"Otitis media aguda"},
+	{
+	  "cf":0.231,
+	  "gravedad":"leve",
+	  "id":"intoxicacion_alimentaria",
+	  "nombre":"Intoxicación alimentaria"
+	},
+	{"cf":0.216, "gravedad":"critica", "id":"golpe_calor", "nombre":"Golpe de calor"}
+      ],
+      "top": [
+	{"cf":0.919, "gravedad":"moderada", "id":"dengue", "nombre":"Dengue"},
+	{"cf":0.663, "gravedad":"leve", "id":"gripe", "nombre":"Gripe (influenza)"},
+	{"cf":0.569, "gravedad":"alta", "id":"fiebre_tifoidea", "nombre":"Fiebre tifoidea"},
+	{"cf":0.549, "gravedad":"leve", "id":"migrana", "nombre":"Migraña"},
+	{"cf":0.544, "gravedad":"moderada", "id":"chikungunya", "nombre":"Chikungunya"}
+      ],
+      "valor":"no"
+    }
+  ],
+  "porque": {
+    "hipotesis_que_separa": ["Dengue" ],
+    "sintoma":"dolor_retroocular",
+    "texto":"Te pregunto por \"Dolor detrás de los ojos\" porque ayuda a distinguir entre: Dengue."
+  }
+}
